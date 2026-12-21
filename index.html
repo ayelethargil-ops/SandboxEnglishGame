@@ -3,266 +3,358 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>משחק אנגלית עם אימוג'ים</title>
     <style>
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
-            padding: 10px;
+            padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
             box-sizing: border-box;
-            color: #333
+            color: #333;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .container {
             background: white;
-            padding: 30px;
+            padding: 26px 20px;
             border-radius: 25px;
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
             text-align: center;
             width: 100%;
-            max-width: 500px
+            max-width: 500px;
+            box-sizing: border-box;
         }
 
         h1 {
             color: #667eea;
-            margin-bottom: 10px;
-            font-size: 32px
+            margin: 0 0 8px;
+            font-size: 28px;
         }
 
         h2 {
             color: #764ba2;
-            margin: 20px 0 15px;
-            font-size: 24px
+            margin: 10px 0 15px;
+            font-size: 24px;
         }
 
         .topic-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 15px;
-            margin: 20px 0
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
         }
 
         .topic-card {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 25px 15px;
+            padding: 20px 12px;
             border-radius: 20px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: transform 0.2s, box-shadow 0.2s;
             border: none;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3)
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            touch-action: manipulation;
+        }
+
+        .topic-card:active {
+            transform: scale(0.97);
         }
 
         .topic-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5)
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.45);
+        }
+
+        .topic-card.featured {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #0b3954;
+            padding: 22px 16px;
+            font-size: 19px;
         }
 
         .topic-icon {
-            font-size: 40px;
-            margin-bottom: 10px
+            font-size: 36px;
+            margin-bottom: 8px;
         }
 
         .direction-selector {
-            margin: 25px 0;
-            padding: 20px;
+            margin: 20px 0;
+            padding: 18px 12px;
             background: #f8f9fa;
-            border-radius: 15px
+            border-radius: 15px;
         }
 
         .direction-btn {
-            padding: 15px 25px;
+            padding: 14px 18px;
             margin: 5px;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
             border: 2px solid #667eea;
             background: white;
             border-radius: 12px;
             font-weight: 600;
             color: #667eea;
-            transition: all 0.2s
+            transition: all 0.2s;
+            touch-action: manipulation;
+            min-width: 110px;
         }
 
         .direction-btn.active {
             background: #667eea;
-            color: white
-        }
-
-        .direction-btn:hover {
-            transform: scale(1.05)
+            color: white;
         }
 
         .game-container {
-            display: none
+            display: none;
         }
 
         .score-box {
-            font-size: 18px;
+            font-size: 17px;
             color: #667eea;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             display: flex;
-            justify-content: space-between
+            justify-content: space-between;
+            align-items: center;
         }
 
         .word-display {
-            font-size: 48px;
+            font-size: 40px;
             font-weight: bold;
             color: #2c3e50;
             margin: 10px 0;
-            min-height: 60px
+            min-height: 54px;
+            word-break: break-word;
         }
 
         .word-emoji {
-            font-size: 60px;
-            margin: 15px 0
+            font-size: 56px;
+            margin: 10px 0;
+        }
+
+        .audio-hint-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 8px 0;
+            flex-wrap: wrap;
         }
 
         .speaker-btn {
-            font-size: 32px;
+            font-size: 28px;
             cursor: pointer;
-            background: #f1f3f5;
-            border: none;
+            background: #eef2ff;
+            border: 2px solid #c7d2fe;
             border-radius: 50%;
-            width: 60px;
-            height: 60px;
-            margin: 10px 0;
-            transition: all 0.2s
+            width: 58px;
+            height: 58px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            touch-action: manipulation;
         }
 
-        .speaker-btn:hover {
-            background: #e9ecef;
-            transform: scale(1.1)
+        .speaker-btn:active {
+            transform: scale(0.92);
+            background: #e0e7ff;
+        }
+
+        .hint-btn {
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff9db;
+            color: #e67700;
+            border: 2px solid #ffd43b;
+            border-radius: 999px;
+            padding: 10px 16px;
+            touch-action: manipulation;
+            transition: all 0.2s;
+        }
+
+        .hint-text {
+            display: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: #d9480f;
+            background: #fff4e6;
+            padding: 8px 14px;
+            border-radius: 10px;
+            margin: 6px auto 10px;
+            width: fit-content;
         }
 
         .options {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 12px;
-            margin-top: 20px
+            gap: 11px;
+            margin-top: 16px;
         }
 
         button.opt-btn {
-            padding: 18px;
-            font-size: 19px;
+            padding: 16px 14px;
+            font-size: 18px;
             cursor: pointer;
             border: 2px solid #dee2e6;
             background: white;
             border-radius: 15px;
             font-weight: 600;
             color: #495057;
-            transition: all 0.2s
+            transition: all 0.2s;
+            touch-action: manipulation;
+            min-height: 54px;
         }
 
         button.opt-btn:hover:not(:disabled) {
             border-color: #667eea;
-            transform: translateX(-3px)
+        }
+
+        button.opt-btn:active:not(:disabled) {
+            transform: scale(0.98);
         }
 
         .attempts-left {
             font-size: 15px;
             color: #f59f00;
-            margin: 10px 0;
-            font-weight: bold
+            margin: 8px 0;
+            font-weight: bold;
         }
 
         .mistake-item {
-            color: #fa5252;
-            margin: 10px 0;
-            font-size: 17px;
-            padding: 12px;
+            color: #c92a2a;
+            margin: 8px 0;
+            font-size: 16px;
+            padding: 11px 12px;
             background: #fff5f5;
             border-radius: 12px;
             text-align: right;
-            border-right: 4px solid #fa5252
+            border-right: 4px solid #fa5252;
         }
 
         .action-btn {
             background: #667eea;
             color: white;
             border: none;
-            padding: 16px;
+            padding: 15px;
             width: 100%;
             border-radius: 15px;
-            font-size: 18px;
+            font-size: 17px;
             cursor: pointer;
             margin-top: 10px;
             font-weight: 600;
-            transition: all 0.2s
+            transition: all 0.2s;
+            touch-action: manipulation;
         }
 
-        .action-btn:hover {
-            background: #5568d3;
-            transform: translateY(-2px)
+        .action-btn:active {
+            transform: scale(0.98);
         }
 
         .action-btn.secondary {
-            background: #37b24d
+            background: #37b24d;
         }
 
-        .action-btn.secondary:hover {
-            background: #2f9e44
+        .action-btn.warning {
+            background: #f08c00;
+        }
+
+        .reset-progress-btn {
+            background: transparent;
+            color: #e03131;
+            border: 1px solid #ffa8a8;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 10px;
+            touch-action: manipulation;
         }
 
         #feedback {
-            margin-top: 15px;
-            font-weight: 600;
-            min-height: 30px;
-            font-size: 18px
+            margin-top: 14px;
+            font-weight: 700;
+            min-height: 28px;
+            font-size: 17px;
         }
 
         .back-btn {
             background: #868e96;
             color: white;
             border: none;
-            padding: 12px 25px;
+            padding: 12px 24px;
             border-radius: 12px;
             cursor: pointer;
-            margin-top: 15px;
-            font-size: 16px
-        }
-
-        .back-btn:hover {
-            background: #6c757d
+            margin-top: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            touch-action: manipulation;
         }
 
         .progress-banner {
             background: #f0f4ff;
-            color: #4c6ef5;
-            padding: 10px;
+            color: #364fc7;
+            padding: 10px 12px;
             border-radius: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             font-weight: bold;
             border: 1px dashed #4c6ef5;
+            font-size: 15px;
         }
 
         .topic-info {
             background: #e7f5ff;
-            padding: 15px;
+            padding: 14px;
             border-radius: 12px;
-            margin: 15px 0;
+            margin: 12px 0;
             color: #1971c2;
             font-weight: 600;
-            border-right: 4px solid #339af0
+            border-right: 4px solid #339af0;
+            line-height: 1.5;
+        }
+
+        .bank-banner {
+            background: #fff4e6;
+            border: 1px solid #ffc078;
+            color: #d9480f;
+            padding: 12px;
+            border-radius: 14px;
+            margin-top: 12px;
+            font-size: 15px;
+            font-weight: 600;
         }
     </style>
 </head>
 
 <body>
+    <!-- מסך בחירת נושאים -->
     <div class="container" id="topic-screen">
         <h1>🎯 מרכז למידת אנגלית</h1>
-        <p style="color:#6c757d;font-size:16px">בחרו נושא ללימוד</p>
+        <p style="color:#6c757d;font-size:15px;margin:0 0 8px">בחרו נושא ללימוד — מותאם לאייפון 🔊</p>
+        <div id="mistakes-bank-home" class="bank-banner" style="display:none">
+            <span id="mistakes-bank-count"></span>
+            <button class="action-btn warning" style="margin-top:8px;padding:10px" onclick="startGlobalMistakesSession()">🧠 תרגל את בנק הטעויות</button>
+        </div>
         <div class="topic-grid">
-            <button class="topic-card" onclick="selectTopic('inbar_test')" style="background:linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #d63384;">
+            <button class="topic-card featured" onclick="selectTopic('inbar_dec')">
+                <div class="topic-icon">❄️</div>
+                <div>מבחן ענבר דצמבר (87 מילים + השלמת משפטים)</div>
+            </button>
+            <button class="topic-card" onclick="selectTopic('inbar_test')" style="background:linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #a61e4d;">
                 <div class="topic-icon">💎</div>
                 <div>מבחן ענבר<br>Unit 3</div>
             </button>
@@ -276,7 +368,7 @@
             </button>
             <button class="topic-card" onclick="selectTopic('ofri_test')">
                 <div class="topic-icon">📝</div>
-                <div>מבחן אנגלית ד1<br></div>
+                <div>מבחן אנגלית ד1</div>
             </button>
             <button class="topic-card" onclick="selectTopic('animals')">
                 <div class="topic-icon">🦁</div>
@@ -306,35 +398,41 @@
                 <div class="topic-icon">👨‍👩‍👧</div>
                 <div>משפחה</div>
             </button>
-            <button class="topic-card" onclick="selectTopic('all')"
-                style="background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%)">
+            <button class="topic-card" onclick="selectTopic('all')" style="background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%)">
                 <div class="topic-icon">🌟</div>
                 <div>כל המילים<br>(מאתגר!)</div>
             </button>
         </div>
     </div>
-    
+
+    <!-- מסך בחירת כיוון תרגול -->
     <div class="container" id="direction-screen" style="display:none">
         <h2>🔄 בחרו כיוון שאלות</h2>
         <div class="topic-info" id="selected-topic-info"></div>
+        <button class="reset-progress-btn" onclick="resetCurrentTopicProgress()">🗑️ אפס התקדמות לנושא</button>
         <div class="direction-selector">
-            <p style="margin-bottom:15px;color:#495057;font-weight:600">איך תרצו לתרגל?</p>
-            <button class="direction-btn active" onclick="selectDirection('en-he')" id="btn-en-he">🇬🇧 ➜ 🇮🇱<br><span
-                    style="font-size:14px">אנגלית לעברית</span></button>
-            <button class="direction-btn" onclick="selectDirection('he-en')" id="btn-he-en">🇮🇱 ➜ 🇬🇧<br><span
-                    style="font-size:14px">עברית לאנגלית</span></button>
-            <button class="direction-btn" onclick="selectDirection('sentence')" id="btn-sentence" style="display:none">✍️<br><span
-                    style="font-size:14px">השלמת משפט</span></button>
+            <p style="margin:0 0 12px;color:#495057;font-weight:600">איך תרצו לתרגל?</p>
+            <button class="direction-btn active" onclick="selectDirection('en-he')" id="btn-en-he">🇬🇧 ➜ 🇮🇱<br><span style="font-size:13px">אנגלית לעברית</span></button>
+            <button class="direction-btn" onclick="selectDirection('he-en')" id="btn-he-en">🇮🇱 ➜ 🇬🇧<br><span style="font-size:13px">עברית לאנגלית</span></button>
+            <button class="direction-btn" onclick="selectDirection('sentence')" id="btn-sentence" style="display:none">✍️<br><span style="font-size:13px">השלמת משפט</span></button>
         </div>
         <button class="action-btn" onclick="startGame()">🎮 התחל משחק!</button>
         <button class="back-btn" onclick="backToTopics()">← חזרה לנושאים</button>
     </div>
 
+    <!-- מסך המשחק -->
     <div class="container game-container" id="game-screen">
-        <div class="score-box"><span id="score">ניקוד: 0</span><span id="question-count">שאלה: 1/10</span></div>
+        <div class="score-box">
+            <span id="score">ניקוד: 0</span>
+            <span id="question-count">שאלה: 1/10</span>
+        </div>
         <div id="word" class="word-display">---</div>
         <div id="word-emoji" class="word-emoji" style="display:none"></div>
-        <button class="speaker-btn" onclick="speakWord()" id="speaker">🔊</button>
+        <div class="audio-hint-row">
+            <button class="speaker-btn" onclick="speakCurrent()" id="speaker" aria-label="הקרא מילה או משפט">🔊</button>
+            <button class="hint-btn" onclick="toggleHint()" id="hint-btn">💡 רמז (הגייה)</button>
+        </div>
+        <div id="hint-text" class="hint-text"></div>
         <div id="attempts" class="attempts-left">ניסיונות נותרים: 3</div>
         <div class="options" id="options">
             <button class="opt-btn" onclick="checkAnswer(0)">-</button>
@@ -343,23 +441,112 @@
             <button class="opt-btn" onclick="checkAnswer(3)">-</button>
         </div>
         <div id="feedback"></div>
-        <button class="back-btn" onclick="backToDirection()" style="margin-top:20px">← חזרה</button>
+        <button class="back-btn" onclick="backToDirection()" style="margin-top:16px">← חזרה</button>
     </div>
 
+    <!-- מסך סיכום -->
     <div class="container game-container" id="summary-screen">
         <div id="overall-progress" class="progress-banner"></div>
         <h2 style="color:#667eea">🎊 סיכום סבב</h2>
-        <p id="final-score" style="font-size:24px;margin-bottom:20px;font-weight:bold"></p>
-        <div id="mistakes-list" style="margin-bottom:20px"></div>
-        <button id="retry-mistakes-btn" class="action-btn secondary" onclick="startRetrySession()">🔄 חזור על המילים
-            המאתגרות</button>
+        <p id="final-score" style="font-size:24px;margin:10px 0 18px;font-weight:bold"></p>
+        <div id="mistakes-list" style="margin-bottom:16px"></div>
+        <button id="retry-mistakes-btn" class="action-btn secondary" onclick="startRetrySession()">🔄 חזור על המילים המאתגרות</button>
         <button class="action-btn" onclick="resetGame()">🎮 סבב חדש (מילים חדשות)</button>
         <button class="back-btn" onclick="backToTopics()">← בחר נושא אחר</button>
     </div>
 
     <script>
-        // המאגרים נשארו זהים (לא שיניתי את התוכן כדי לחסוך מקום, אך הקוד מצפה להם)
+        // ===== מאגרי המילים =====
         const wordBanks = {
+            inbar_dec: [
+                { en: "adventure", he: "הרפתקה / סכנה", pr: "אדוונצ'ר", emoji: "🤠", s: "Going camping in the desert felt like a big _____.", d: ["currency", "expense", "calendar"] },
+                { en: "approximately", he: "בערך", pr: "אפרוקסימטלי", emoji: "🤏", s: "The flight takes _____ three hours from Tel Aviv to Rome.", d: ["possibly", "northern", "obvious"] },
+                { en: "avoid", he: "להימנע מ...", pr: "אבוייד", emoji: "🚫", s: "We left early to _____ the heavy morning traffic.", d: ["admire", "advertise", "establish"] },
+                { en: "base", he: "בסיס", pr: "בייס", emoji: "🧱", s: "Flour, eggs and milk are the _____ of this cake recipe.", d: ["row", "link", "flag"] },
+                { en: "by the way", he: "אגב / בכל מקרה", pr: "ביי דה וויי", emoji: "💬", s: "I am going to the mall now; _____, do you need anything?", d: ["in order to", "make sure", "go back"] },
+                { en: "capital", he: "עיר בירה", pr: "קפיטל", emoji: "🏛️", s: "Paris is the _____ of France.", d: ["island", "corner", "factory"] },
+                { en: "chance", he: "סיכוי / הזדמנות", pr: "צ'אנס", emoji: "🎲", s: "If you practice every day, you have a good _____ to win.", d: ["change", "charge", "sense"] },
+                { en: "click", he: "לחיצה / קליק", pr: "קליק", emoji: "🖱️", s: "Please _____ on the link to open the website.", d: ["pour", "mark", "wave"] },
+                { en: "combine", he: "לשלב", pr: "קומביין", emoji: "🔀", s: "Now _____ the flour and the sugar in a large bowl.", d: ["combination", "communicate", "advertise"] },
+                { en: "combination", he: "שילוב / תערובת", pr: "קומביניישן", emoji: "🧩", s: "Chocolate and banana is my favorite _____ in ice cream.", d: ["combine", "communication", "competition"] },
+                { en: "communicate", he: "לתקשר", pr: "קומיוניקייט", emoji: "📡", s: "People around the world _____ quickly using smartphones.", d: ["communication", "combine", "locate"] },
+                { en: "communication", he: "תקשורת", pr: "קומיוניקיישן", emoji: "📞", s: "Good _____ between team members helps everyone succeed.", d: ["communicate", "combination", "decoration"] },
+                { en: "competition", he: "תחרות", pr: "קומפטיצ'ן", emoji: "🏆", s: "Our school won first prize in the English _____.", d: ["concert", "location", "industry"] },
+                { en: "cooking", he: "בישול", pr: "קוקינג", emoji: "👨‍🍳", s: "My dad enjoys _____ dinner for the whole family on Fridays.", d: ["shopping", "traffic", "discount"] },
+                { en: "cream", he: "שמנת", pr: "קרים", emoji: "🍦", s: "Pour the sweet _____ over the strawberries.", d: ["flour", "wool", "coin"] },
+                { en: "culture", he: "תרבות", pr: "קאלצ'ר", emoji: "🎭", s: "Visiting Japan is a great way to learn about its unique _____.", d: ["budget", "currency", "river"] },
+                { en: "decorated", he: "מקושט", pr: "דקורייטד", emoji: "🎀", s: "The classroom was _____ with colorful balloons for the party.", d: ["decoration", "rainy", "obvious"] },
+                { en: "decoration", he: "קישוט", pr: "דקוריישן", emoji: "🪅", s: "We hung a paper star as a _____ near the window.", d: ["decorated", "location", "ingredient"] },
+                { en: "dish", he: "מנה / כלים", pr: "דיש", emoji: "🍽️", s: "Falafel is a very popular _____ in Israel.", d: ["drum", "flag", "row"] },
+                { en: "download", he: "להוריד", pr: "דאונלוד", emoji: "⬇️", s: "You need Wi-Fi to _____ that big video file.", d: ["avoid", "admire", "mark"] },
+                { en: "drum", he: "תוף", pr: "דראם", emoji: "🥁", s: "He played a loud _____ during the school concert.", d: ["coin", "dish", "label"] },
+                { en: "flour", he: "קמח", pr: "פלאואר", emoji: "🌾", s: "We need two cups of white _____ to bake bread.", d: ["cream", "wool", "percent"] },
+                { en: "in order to", he: "כדי ל...", pr: "אין אורדר טו", emoji: "🎯", s: "She set her alarm early _____ catch the first bus.", d: ["used to", "wonder if", "by the way"] },
+                { en: "ingredient", he: "מצרך", pr: "אינגרידיאנט", emoji: "🧂", s: "Tomato sauce is the main _____ in pizza.", d: ["decoration", "century", "expense"] },
+                { en: "island", he: "אי", pr: "איילנד", emoji: "🏝️", s: "We sailed on a boat to a sunny _____ in Greece.", d: ["river", "factory", "corner"] },
+                { en: "label", he: "תווית", pr: "לייבל", emoji: "🏷️", s: "Check the _____ on the shirt to see the size and price.", d: ["link", "step", "base"] },
+                { en: "locate", he: "לאתר / למקם", pr: "לוקייט", emoji: "📍", s: "Can you _____ Jerusalem on this map?", d: ["location", "pour", "charge"] },
+                { en: "here you are", he: "הנה (בבקשה)", pr: "היר יו אר", emoji: "🫴", s: "Thanks for asking for the book—_____!", d: ["how long", "how much", "make sure"] },
+                { en: "last (v)", he: "להימשך", pr: "לאסט", emoji: "⏳", s: "How long does the movie _____?", d: ["locate", "mark", "wave"] },
+                { en: "location", he: "מיקום", pr: "לוקיישן", emoji: "🗺️", s: "The cafe is in a great _____ near the beach.", d: ["locate", "competition", "industry"] },
+                { en: "loud", he: "רועש", pr: "לאוד", emoji: "📢", s: "The music at the concert was so _____ that my ears hurt.", d: ["rich", "rainy", "major"] },
+                { en: "make sure", he: "לוודא", pr: "מייק שור", emoji: "✔️", s: "Please _____ that all the windows are closed before leaving.", d: ["remember to", "look around", "go back"] },
+                { en: "pour", he: "למזוג / לשפוך", pr: "פור", emoji: "🫗", s: "Could you _____ some orange juice into my glass?", d: ["click", "mark", "charge"] },
+                { en: "range", he: "טווח / מגוון", pr: "ריינג'", emoji: "📏", s: "The shop sells a wide _____ of winter jackets.", d: ["row", "base", "step"] },
+                { en: "remember to", he: "לזכור ל...", pr: "ריממבר טו", emoji: "🧠", s: "Always _____ bring your notebook to English class.", d: ["used to", "make sure", "wonder if"] },
+                { en: "rich", he: "עשיר", pr: "ריץ'", emoji: "💰", s: "She started a successful company and became very _____.", d: ["loud", "entire", "extra"] },
+                { en: "river", he: "נהר", pr: "ריבר", emoji: "🏞️", s: "A long _____ runs right through the middle of the city.", d: ["island", "corner", "calendar"] },
+                { en: "sense", he: "תחושה / חוש", pr: "סנס", emoji: "✨", s: "Dogs have a very strong _____ of smell.", d: ["sound", "chance", "discount"] },
+                { en: "shopping", he: "קניות", pr: "שופינג", emoji: "🛍️", s: "We went _____ for new shoes before the school year started.", d: ["cooking", "traffic", "percent"] },
+                { en: "sound", he: "קול / צליל", pr: "סאונד", emoji: "🔊", s: "Did you hear that strange _____ outside the door?", d: ["sense", "wool", "flag"] },
+                { en: "step", he: "צעד / שלב", pr: "סטפ", emoji: "👣", s: "Read the first _____ of the instructions carefully.", d: ["row", "cent", "coin"] },
+                { en: "traditional", he: "מסורתי", pr: "טרדישנל", emoji: "🏺", s: "Hummus is a _____ dish in the Middle East.", d: ["northern", "western", "obvious"] },
+                { en: "traffic", he: "תנועה / עומס תנועה", pr: "טראפיק", emoji: "🚦", s: "We were late because there was too much _____ on the road.", d: ["shopping", "culture", "currency"] },
+                { en: "used to", he: "נהג (לעשות)", pr: "יוזד טו", emoji: "🕰️", s: "When I was young, I _____ ride my bike every afternoon.", d: ["in order to", "remember to", "make sure"] },
+                { en: "western", he: "מערבי", pr: "ווסטרן", emoji: "🧭", s: "Tel Aviv is on the _____ coast of Israel.", d: ["northern", "rainy", "major"] },
+                { en: "admire", he: "להעריץ", pr: "אדמאייר", emoji: "🤩", s: "I really _____ people who help animals.", d: ["avoid", "advertise", "mark"] },
+                { en: "advertise", he: "לפרסם", pr: "אדברטייז", emoji: "📣", s: "Companies _____ new phones on TV and social media.", d: ["establish", "admire", "download"] },
+                { en: "budget", he: "תקציב", pr: "באדג'ט", emoji: "📊", s: "We planned our trip carefully to stay within our _____.", d: ["expense", "discount", "century"] },
+                { en: "business", he: "עסק", pr: "ביזנס", emoji: "💼", s: "My aunt opened a small baking _____ in our town.", d: ["factory", "industry", "concert"] },
+                { en: "calendar", he: "לוח שנה", pr: "קלנדר", emoji: "📅", s: "Mark the test date on your _____ so you won't forget.", d: ["currency", "corner", "label"] },
+                { en: "cent", he: "סנט / אגורה", pr: "סנט", emoji: "🪙", s: "One hundred _____ make one American dollar.", d: ["coin", "percent", "step"] },
+                { en: "century", he: "מאה (שנים)", pr: "סנצ'ורי", emoji: "💯", s: "A _____ is a period of one hundred years.", d: ["calendar", "budget", "factory"] },
+                { en: "change", he: "עודף / לשנות", pr: "צ'יינג'", emoji: "🔄", s: "Here is your receipt and your _____ from twenty shekels.", d: ["charge", "chance", "discount"] },
+                { en: "charge", he: "לגבות", pr: "צ'ארג'", emoji: "💳", s: "How much does this store _____ for delivery?", d: ["change", "pour", "last"] },
+                { en: "coin", he: "מטבע", pr: "קוין", emoji: "🪙", s: "I found a shiny five-shekel _____ in my pocket.", d: ["currency", "cent", "credit card"] },
+                { en: "concert", he: "הופעה", pr: "קונצרט", emoji: "🎵", s: "Thousands of fans sang together at the rock _____.", d: ["competition", "culture", "business"] },
+                { en: "how long", he: "כמה זמן", pr: "האו לונג", emoji: "⏱️", s: "_____ does it take to walk from here to the park?", d: ["how much", "a quarter to", "by the way"] },
+                { en: "percent", he: "אחוז", pr: "פרסנט", emoji: "💯", s: "The winter sale gives twenty _____ off all coats.", d: ["extra", "cent", "budget"] },
+                { en: "corner", he: "פינה", pr: "קורנר", emoji: "📐", s: "There is a nice bakery on the _____ of our street.", d: ["river", "row", "label"] },
+                { en: "credit card", he: "כרטיס אשראי", pr: "קרדיט קארד", emoji: "💳", s: "Can I pay with a _____ or only cash?", d: ["currency", "coin", "discount"] },
+                { en: "currency", he: "מטבע (שיטת כסף)", pr: "קארנסי", emoji: "💱", s: "The euro is the _____ used in many European countries.", d: ["coin", "credit card", "expense"] },
+                { en: "entire", he: "כל / כולו", pr: "אינטייר", emoji: "🌐", s: "It rained for the _____ weekend, so we stayed home.", d: ["major", "extra", "latest"] },
+                { en: "establish", he: "לייסד / להקים", pr: "אסטבליש", emoji: "🏗️", s: "They plan to _____ a new science club at school.", d: ["advertise", "avoid", "communicate"] },
+                { en: "expense", he: "הוצאה כספית", pr: "אקספנס", emoji: "🧾", s: "Plane tickets are usually the biggest _____ on a vacation.", d: ["budget", "discount", "business"] },
+                { en: "factory", he: "מפעל", pr: "פקטורי", emoji: "🏭", s: "This _____ makes thousands of chocolate bars every day.", d: ["industry", "island", "capital"] },
+                { en: "flag", he: "דגל", pr: "פלג", emoji: "🚩", s: "The Israeli _____ is blue and white.", d: ["link", "dish", "base"] },
+                { en: "found (v)", he: "לייסד / למצוא", pr: "פאונד", emoji: "🔍", s: "The town was _____ over a hundred years ago.", d: ["establish", "locate", "mark"] },
+                { en: "go back", he: "לחזור", pr: "גו בק", emoji: "↩️", s: "I forgot my keys, so I have to _____ home.", d: ["look around", "make sure", "enjoy oneself"] },
+                { en: "industry", he: "תעשייה", pr: "אינדסטרי", emoji: "⚙️", s: "Tourism is an important _____ in Eilat.", d: ["factory", "business", "culture"] },
+                { en: "latest", he: "העדכני / האחרון", pr: "לייטסט", emoji: "🆕", s: "Did you hear the _____ song by that singer?", d: ["last (v)", "major", "entire"] },
+                { en: "link", he: "קישור", pr: "לינק", emoji: "🔗", s: "I sent you the _____ to the online homework.", d: ["label", "row", "flag"] },
+                { en: "look around", he: "להסתכל מסביב", pr: "לוק אראונד", emoji: "👀", s: "Let's _____ the museum before we buy souvenirs.", d: ["go back", "make sure", "wonder if"] },
+                { en: "major", he: "גדול / חשוב", pr: "מייג'ור", emoji: "⭐", s: "Water pollution is a _____ problem for sea animals.", d: ["obvious", "rainy", "western"] },
+                { en: "mark", he: "לסמן", pr: "מארק", emoji: "🖍️", s: "Please _____ the correct answer with a blue pen.", d: ["wave", "pour", "click"] },
+                { en: "northern", he: "צפוני", pr: "נורת'רן", emoji: "🧭", s: "The _____ part of Israel is usually cooler and greener.", d: ["western", "traditional", "latest"] },
+                { en: "obvious", he: "ברור", pr: "אוביוס", emoji: "💡", s: "It is _____ that she studied hard—she got 100!", d: ["loud", "possibly", "major"] },
+                { en: "possibly", he: "אפשרי / אולי", pr: "פוסיבלי", emoji: "🤔", s: "It might _____ rain later, so take an umbrella.", d: ["approximately", "obvious", "rainy"] },
+                { en: "rainy", he: "גשום", pr: "רייני", emoji: "🌧️", s: "It's a cold, _____ day—perfect for hot soup.", d: ["loud", "rich", "extra"] },
+                { en: "wave (v)", he: "לנפנף", pr: "ווייב", emoji: "👋", s: "The children began to _____ goodbye from the bus window.", d: ["mark", "last", "pour"] },
+                { en: "wonder if", he: "לתהות אם", pr: "וונדר איף", emoji: "❓", s: "I _____ the store is still open at nine o'clock.", d: ["remember to", "make sure", "in order to"] },
+                { en: "wool", he: "צמר", pr: "וול", emoji: "🧶", s: "This warm winter sweater is made of soft _____.", d: ["flour", "cream", "coin"] },
+                { en: "a quarter to", he: "רבע ל...", pr: "אה קוורטר טו", emoji: "🕒", s: "We meet at _____ eight—that means 7:45!", d: ["how long", "how much", "by the way"] },
+                { en: "discount", he: "הנחה", pr: "דיסקאונט", emoji: "🏷️", s: "Students get a 10% _____ on movie tickets.", d: ["expense", "budget", "percent"] },
+                { en: "enjoy oneself", he: "ליהנות", pr: "אינג'וי וואנסלף", emoji: "🥳", s: "We really _____ at the birthday party last night.", d: ["look around", "go back", "make sure"] },
+                { en: "extra", he: "תוספת / יותר", pr: "אקסטרה", emoji: "➕", s: "I brought an _____ pencil in case someone forgot theirs.", d: ["entire", "major", "rich"] },
+                { en: "how much", he: "כמה (מחיר/כמות)", pr: "האו מאץ'", emoji: "💲", s: "Excuse me, _____ does this backpack cost?", d: ["how long", "a quarter to", "in order to"] },
+                { en: "row", he: "שורה", pr: "רואו", emoji: "↔️", s: "We sat in the front _____ at the theater.", d: ["step", "link", "corner"] }
+            ],
             inbar_test: [
                 { en: "Action", he: "פעולה", pr: "אקשן", emoji: "🎬" },
                 { en: "Advantage", he: "יתרון", pr: "אדוונטג'", emoji: "📈" },
@@ -497,7 +684,7 @@
                 { en: "mother", he: "אמא", pr: "מאד'ר", emoji: "👩" },
                 { en: "mouth", he: "פה", pr: "מאות'", emoji: "👄" },
                 { en: "nose", he: "אף", pr: "נואוז", emoji: "👃" },
-                { en: "pants", he: "מכנסיים", pr: "פנסט", emoji: "👖" },
+                { en: "pants", he: "מכנסיים", pr: "פנטס", emoji: "👖" },
                 { en: "park", he: "פארק", pr: "פארק", emoji: "🌳" },
                 { en: "picture", he: "תמונה", pr: "פיקצ'ר", emoji: "🖼️" },
                 { en: "play", he: "לשחק", pr: "פליי", emoji: "🎲" },
@@ -520,7 +707,7 @@
                 { en: "good", he: "טוב", pr: "גוד", emoji: "👍" },
                 { en: "bad", he: "רע", pr: "באד", emoji: "👎" },
                 { en: "chair", he: "כיסא", pr: "צ'ייר", emoji: "🪑" },
-                { en: "table", he: "שולחן", pr: "טייבל", emoji: " tavolo" },
+                { en: "table", he: "שולחן", pr: "טייבל", emoji: "🪑" },
                 { en: "face", he: "פנים", pr: "פייס", emoji: "👩" },
                 { en: "hand", he: "יד", pr: "האנד", emoji: "✋" },
                 { en: "leg", he: "רגל", pr: "לג", emoji: "🦵" },
@@ -572,181 +759,595 @@
                 { en: "Computer", he: "מחשב", pr: "קומפיוטר", emoji: "💻" },
                 { en: "Book", he: "ספר", pr: "בוק", emoji: "📖" },
                 { en: "Bag", he: "תיק", pr: "בג", emoji: "🎒" }
-            ], 
-            ofri: [
-                { en: "At", he: "ב", pr: "את", emoji: "📍" }, { en: "School", he: "בית ספר", pr: "סקול", emoji: "🏫" }, { en: "Name", he: "שם", pr: "ניים", emoji: "📛" }, { en: "Your", he: "שלך", pr: "יור", emoji: "👉" }, { en: "By", he: "ליד", pr: "באיי", emoji: "➡️" }, { en: "You", he: "אתה", pr: "יו", emoji: "👤" }, { en: "Live", he: "לחיות", pr: "ליב", emoji: "🏠" }, { en: "Game", he: "משחק", pr: "גיים", emoji: "🎮" }, { en: "What", he: "מה", pr: "וואט", emoji: "❓" }, { en: "Where", he: "איפה", pr: "וואר", emoji: "🗺️" }, { en: "Ball", he: "כדור", pr: "בול", emoji: "⚽" }, { en: "Desk", he: "שולחן כתיבה", pr: "דסק", emoji: "🪑" }, { en: "House", he: "בית", pr: "האוס", emoji: "🏡" }, { en: "New", he: "חדש", pr: "ניו", emoji: "✨" }, { en: "Friend", he: "חבר", pr: "פרינד", emoji: "👫" }, { en: "Grade", he: "כיתה", pr: "גרייד", emoji: "🎓" }, { en: "Town", he: "עיירה", pr: "טאון", emoji: "🏘️" }, { en: "Teacher", he: "מורה", pr: "טיצ'ר", emoji: "👨‍🏫" }, { en: "Down", he: "למטה", pr: "דאון", emoji: "⬇️" }, { en: "Brown", he: "חום", pr: "בראון", emoji: "🟤" }, { en: "Mouse", he: "עכבר", pr: "מאוס", emoji: "🐭" }, { en: "Pool", he: "בריכה", pr: "פול", emoji: "🏊" }, { en: "Cool", he: "קר", pr: "קול", emoji: "🧊" }, { en: "Test", he: "מבחן", pr: "טסט", emoji: "📝" }, { en: "Girl", he: "ילדה", pr: "גירל", emoji: "👧" }, { en: "Bag", he: "תיק", pr: "בג", emoji: "🎒" }, { en: "Tall", he: "גבוה", pr: "טול", emoji: "📏" }, { en: "In", he: "בתוך", pr: "אין", emoji: "📦" }, { en: "I am", he: "אני", pr: "איי אם", emoji: "🙋" }, { en: "Orange", he: "כתום", pr: "אורנג'", emoji: "🟠" }, { en: "Hat", he: "כובע", pr: "האט", emoji: "🎩" }, { en: "Blue", he: "כחול", pr: "בלו", emoji: "🔵" }, { en: "Small", he: "קטן", pr: "סמול", emoji: "🔻" }, { en: "Old", he: "מבוגר", pr: "אולד", emoji: "👴" }, { en: "How old are you", he: "בן כמה אתה", pr: "האו אולד אר יו", emoji: "🎂" }, { en: "Sister", he: "אחות", pr: "סיסטר", emoji: "👧" }, { en: "Brother", he: "אח", pr: "ברודר", emoji: "👦" }, { en: "Hamburger", he: "המבורגר", pr: "המבורגר", emoji: "🍔" }, { en: "How", he: "איך", pr: "האו", emoji: "🤔" }, { en: "Three", he: "שלוש", pr: "סרי", emoji: "3️⃣" }, { en: "Go", he: "לך", pr: "גו", emoji: "🚶" }, { en: "Talk", he: "לדבר", pr: "טוק", emoji: "💬" }, { en: "Family", he: "משפחה", pr: "פמילי", emoji: "👨‍👩‍👧‍👦" }, { en: "Bird", he: "ציפור", pr: "בירד", emoji: "🐦" }, { en: "Fly", he: "לעוף", pr: "פליי", emoji: "✈️" }, { en: "English", he: "אנגלית", pr: "אינגליש", emoji: "🇬🇧" }, { en: "Lesson", he: "שיעור", pr: "לסון", emoji: "📚" }, { en: "Want", he: "רוצה", pr: "וונט", emoji: "🙏" }, { en: "Nice", he: "נחמד", pr: "נייס", emoji: "😊" }, { en: "Shop", he: "חנות", pr: "שופ", emoji: "🛍️" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Class", he: "כיתה", pr: "קלס", emoji: "🎓" }, { en: "Dress", he: "שמלה", pr: "דרס", emoji: "👗" }, { en: "Sir", he: "אדון", pr: "סיר", emoji: "🎩" }, { en: "Happy", he: "שמח", pr: "הפי", emoji: "😄" }, { en: "Sunny", he: "שמשי", pr: "סאני", emoji: "☀️" }, { en: "Yellow", he: "צהוב", pr: "יילו", emoji: "🟡" }, { en: "Likes", he: "אוהב", pr: "לייקס", emoji: "❤️" }, { en: "Fun", he: "כיף", pr: "פאן", emoji: "🎉" }, { en: "Dog", he: "כלב", pr: "דוג", emoji: "🐕" }, { en: "Cat", he: "חתול", pr: "קאט", emoji: "🐈" }, { en: "Rabbit", he: "ארנב", pr: "רביט", emoji: "🐰" }, { en: "Age", he: "גיל", pr: "אייג'", emoji: "🎂" }, { en: "Pet", he: "חיית מחמד", pr: "פט", emoji: "🐾" }, { en: "Book", he: "ספר", pr: "בוק", emoji: "📖" }, { en: "Have", he: "יש", pr: "האב", emoji: "✅" }, { en: "Pencil", he: "עיפרון", pr: "פנסיל", emoji: "✏️" }, { en: "Don't", he: "לא", pr: "דונט", emoji: "🚫" }, { en: "Paper", he: "נייר", pr: "פפר", emoji: "📄" }, { en: "Lets go", he: "בוא נלך", pr: "לטס גו", emoji: "🏃" }, { en: "Look", he: "תראה", pr: "לוק", emoji: "👀" }, { en: "Good", he: "טוב", pr: "גוד", emoji: "👍" }, { en: "Board", he: "לוח", pr: "בורד", emoji: "📋" }, { en: "Eraser", he: "מחק", pr: "אירייזר", emoji: "🧹" }, { en: "Need", he: "צריך", pr: "ניד", emoji: "🆘" }, { en: "Chair", he: "כסא", pr: "צ'ייר", emoji: "💺" }, { en: "Notebook", he: "מחברת", pr: "נוטבוק", emoji: "📓" }, { en: "Homework", he: "שיעורי בית", pr: "הומוורק", emoji: "📝" }, { en: "Lunch", he: "ארוחת צהריים", pr: "לאנץ'", emoji: "🍽️" }, { en: "Green", he: "ירוק", pr: "גרין", emoji: "🟢" }, { en: "Phone", he: "טלפון", pr: "פון", emoji: "📱" }, { en: "Number", he: "מספר", pr: "נמבר", emoji: "🔢" }, { en: "Street", he: "רחוב", pr: "סטריט", emoji: "אלפנט", emoji: "🐘" }, { en: "Please", he: "בבקשה", pr: "פליז", emoji: "🙏" }, { en: "Food", he: "אוכל", pr: "פוד", emoji: "🍴" }, { en: "Write", he: "כותב", pr: "רייט", emoji: "✍️" }, { en: "Pupil", he: "תלמיד", pr: "פיופיל", emoji: "👨‍🎓" }, { en: "Meet", he: "פוגש", pr: "מיט", emoji: "🤝" }, { en: "He", he: "הוא", pr: "הי", emoji: "👨" }, { en: "She", he: "היא", pr: "שי", emoji: "👩" }, { en: "White", he: "לבן", pr: "וואייט", emoji: "⚪" }, { en: "Math", he: "חשבון", pr: "מאט'", emoji: "🔢" }, { en: "Music", he: "מוזיקה", pr: "מיוזיק", emoji: "🎵" }, { en: "Park", he: "פארק", pr: "פארק", emoji: "🌳" }, { en: "Morning", he: "בוקר", pr: "מורנינג", emoji: "🌅" }, { en: "Party", he: "מסיבה", pr: "פרטי", emoji: "🎊" }, { en: "Help", he: "עזרה", pr: "הלפ", emoji: "🆘" }, { en: "Computer", he: "מחשב", pr: "קומפיוטר", emoji: "💻" }, { en: "Learn", he: "למד", pr: "לרן", emoji: "📚" }, { en: "Friday", he: "שישי", pr: "פריידיי", emoji: "📅" }
             ],
-            animals: [{ en: "Dog", he: "כלב", pr: "דוג", emoji: "🐕" }, { en: "Cat", he: "חתול", pr: "קט", emoji: "🐈" }, { en: "Bird", he: "ציפור", pr: "בירד", emoji: "🐦" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Rabbit", he: "ארנב", pr: "רביט", emoji: "🐰" }, { en: "Mouse", he: "עכבר", pr: "מאוס", emoji: "🐭" }, { en: "Elephant", he: "פיל", pr: "אלפנט", emoji: "🐘" }, { en: "Lion", he: "אריה", pr: "ליון", emoji: "🦁" }, { en: "Tiger", he: "נמר", pr: "טייגר", emoji: "🐯" }, { en: "Bear", he: "דוב", pr: "בר", emoji: "🐻" }, { en: "Monkey", he: "קוף", pr: "מאנקי", emoji: "🐵" }, { en: "Giraffe", he: "ג'ירפה", pr: "ג'ירף", emoji: "🦒" }, { en: "Zebra", he: "זברה", pr: "זיברה", emoji: "🦓" }, { en: "Horse", he: "סוס", pr: "הורס", emoji: "🐴" }, { en: "Cow", he: "פרה", pr: "קאו", emoji: "🐄" }, { en: "Sheep", he: "כבשה", pr: "שיפ", emoji: "🐑" }, { en: "Goat", he: "עז", pr: "גוט", emoji: "🐐" }, { en: "Pig", he: "חזיר", pr: "פיג", emoji: "🐷" }, { en: "Chicken", he: "תרנגולת", pr: "צ'יקן", emoji: "🐔" }, { en: "Duck", he: "ברווז", pr: "דאק", emoji: "🦆" }, { en: "Turkey", he: "הודו", pr: "טרקי", emoji: "🦃" }, { en: "Penguin", he: "פינגווין", pr: "פנגווין", emoji: "🐧" }, { en: "Owl", he: "ינשוף", pr: "אאול", emoji: "🦉" }, { en: "Eagle", he: "נשר", pr: "איגל", emoji: "🦅" }, { en: "Parrot", he: "תוכי", pr: "פרוט", emoji: "🦜" }, { en: "Frog", he: "צפרדע", pr: "פרוג", emoji: "🐸" }, { en: "Snake", he: "נחש", pr: "סנייק", emoji: "🐍" }, { en: "Turtle", he: "צב", pr: "טרטל", emoji: "🐢" }, { en: "Crocodile", he: "תנין", pr: "קרוקודייל", emoji: "🐊" }, { en: "Butterfly", he: "פרפר", pr: "באטרפליי", emoji: "🦋" }, { en: "Bee", he: "דבורה", pr: "בי", emoji: "🐝" }, { en: "Ant", he: "נמלה", pr: "אנט", emoji: "🐜" }, { en: "Spider", he: "עכביש", pr: "ספיידר", emoji: "🕷️" }, { en: "Dolphin", he: "דולפין", pr: "דולפין", emoji: "🐬" }, { en: "Whale", he: "לוויתן", pr: "וויל", emoji: "🐋" }, { en: "Shark", he: "כריש", pr: "שארק", emoji: "🦈" }, { en: "Octopus", he: "תמנון", pr: "אוקטופוס", emoji: "🐙" }, { en: "Crab", he: "סרטן", pr: "קרב", emoji: "🦀" }, { en: "Kangaroo", he: "קנגרו", pr: "קנגרו", emoji: "🦘" }, { en: "Koala", he: "קואלה", pr: "קואלה", emoji: "🐨" }, { en: "Panda", he: "פנדה", pr: "פנדה", emoji: "🐼" }, { en: "Camel", he: "גמל", pr: "קמל", emoji: "🐫" }, { en: "Deer", he: "צבי", pr: "דיר", emoji: "🦌" }, { en: "Squirrel", he: "סנאי", pr: "סקווירל", emoji: "🐿️" }, { en: "Wolf", he: "זאב", pr: "וולף", emoji: "🐺" }, { en: "Fox", he: "שועל", pr: "פוקס", emoji: "🦊" }, { en: "Hamster", he: "אוגר", pr: "המסטר", emoji: "🐹" }, { en: "Peacock", he: "טווס", pr: "פיקוק", emoji: "🦚" }, { en: "Flamingo", he: "פלמינגו", pr: "פלמינגו", emoji: "🦩" }, { en: "Rhino", he: "קרנף", pr: "ריינו", emoji: "🦏" }, { en: "Hippo", he: "היפופוטם", pr: "היפו", emoji: "🦛" }, { en: "Cheetah", he: "ברדלס", pr: "צ'יטה", emoji: "🐆" }, { en: "Gorilla", he: "גורילה", pr: "גורילה", emoji: "🦍" }], colors: [{ en: "Red", he: "אדום", pr: "רד", emoji: "🔴" }, { en: "Blue", he: "כחול", pr: "בלו", emoji: "🔵" }, { en: "Yellow", he: "צהוב", pr: "ילו", emoji: "🟡" }, { en: "Green", he: "ירוק", pr: "גרין", emoji: "🟢" }, { en: "Orange", he: "כתום", pr: "אורנג'", emoji: "🟠" }, { en: "Purple", he: "סגול", pr: "פרפל", emoji: "🟣" }, { en: "Pink", he: "ורוד", pr: "פינק", emoji: "🩷" }, { en: "Brown", he: "חום", pr: "בראון", emoji: "🟤" }, { en: "Black", he: "שחור", pr: "בלק", emoji: "⚫" }, { en: "White", he: "לבן", pr: "וויט", emoji: "⚪" }, { en: "Gray", he: "אפור", pr: "גריי", emoji: "🩶" }, { en: "Gold", he: "זהב", pr: "גולד", emoji: "🥇" }, { en: "Silver", he: "כסף", pr: "סילבר", emoji: "🥈" }, { en: "Beige", he: "בז'", pr: "בייג'", emoji: "🟤" }, { en: "Turquoise", he: "טורקיז", pr: "טורקווייז", emoji: "💎" }, { en: "Violet", he: "סגול בהיר", pr: "ויולט", emoji: "🟣" }, { en: "Indigo", he: "אינדיגו", pr: "אינדיגו", emoji: "🔵" }, { en: "Magenta", he: "מג'נטה", pr: "מג'נטה", emoji: "🩷" }, { en: "Cyan", he: "ציאן", pr: "סייאן", emoji: "🔵" }, { en: "Lime", he: "ירוק ליים", pr: "ליים", emoji: "🟢" }, { en: "Navy", he: "כחול כהה", pr: "נייבי", emoji: "🔵" }, { en: "Olive", he: "ירוק זית", pr: "אוליב", emoji: "🫒" }, { en: "Coral", he: "אלמוג", pr: "קורל", emoji: "🪸" }, { en: "Peach", he: "אפרסק", pr: "פיץ'", emoji: "🍑" }, { en: "Mint", he: "מנטה", pr: "מינט", emoji: "🌿" }, { en: "Lavender", he: "לבנדר", pr: "לבנדר", emoji: "💜" }, { en: "Cream", he: "קרם", pr: "קרים", emoji: "🍦" }, { en: "Ivory", he: "שנהב", pr: "איבורי", emoji: "🦷" }, { en: "Cherry", he: "דובדבן", pr: "צ'רי", emoji: "🍒" }, { en: "Rose", he: "ורד", pr: "רוז", emoji: "🌹" }, { en: "Lilac", he: "לילך", pr: "ליילק", emoji: "💜" }, { en: "Grape", he: "ענב", pr: "גרייפ", emoji: "🍇" }, { en: "Sky blue", he: "תכלת", pr: "סקיי בלו", emoji: "☁️" }, { en: "Emerald", he: "אמרלד", pr: "אמרלד", emoji: "💚" }, { en: "Jade", he: "ירוק ג'ייד", pr: "ג'ייד", emoji: "💚" }, { en: "Forest green", he: "ירוק יער", pr: "פורסט גרין", emoji: "🌲" }, { en: "Lemon", he: "לימון", pr: "למון", emoji: "🍋" }, { en: "Bronze", he: "ברונזה", pr: "ברונז", emoji: "🥉" }, { en: "Chocolate", he: "שוקולד", pr: "צ'וקולט", emoji: "🍫" }, { en: "Coffee", he: "קפה", pr: "קופי", emoji: "☕" }], pronouns: [{ en: "I", he: "אני", pr: "איי", emoji: "🙋" }, { en: "You", he: "אתה/את", pr: "יו", emoji: "👉" }, { en: "He", he: "הוא", pr: "הי", emoji: "👨" }, { en: "She", he: "היא", pr: "שי", emoji: "👩" }, { en: "It", he: "זה/זו", pr: "איט", emoji: "👈" }, { en: "We", he: "אנחנו", pr: "ווי", emoji: "👥" }, { en: "They", he: "הם/הן", pr: "דיי", emoji: "👫" }, { en: "Me", he: "אותי", pr: "מי", emoji: "🙋" }, { en: "Him", he: "אותו", pr: "הים", emoji: "👨" }, { en: "Her", he: "אותה", pr: "הר", emoji: "👩" }, { en: "Us", he: "אותנו", pr: "אס", emoji: "👥" }, { en: "Them", he: "אותם", pr: "דם", emoji: "👫" }, { en: "My", he: "שלי", pr: "מיי", emoji: "🏠" }, { en: "Your", he: "שלך", pr: "יור", emoji: "👉" }, { en: "His", he: "שלו", pr: "היז", emoji: "👨" }, { en: "Her", he: "שלה", pr: "הר", emoji: "👩" }, { en: "Our", he: "שלנו", pr: "אואר", emoji: "👥" }, { en: "Their", he: "שלהם", pr: "דייר", emoji: "👫" }, { en: "Mine", he: "שלי", pr: "מיין", emoji: "✋" }, { en: "Yours", he: "שלך", pr: "יורז", emoji: "👉" }, { en: "This", he: "זה", pr: "דיס", emoji: "👈" }, { en: "That", he: "ההוא", pr: "דאט", emoji: "☝️" }, { en: "Who", he: "מי", pr: "הו", emoji: "❓" }, { en: "What", he: "מה", pr: "וואט", emoji: "❓" }, { en: "Which", he: "איזה", pr: "וויץ'", emoji: "🤔" }, { en: "Anyone", he: "מישהו", pr: "אניוואן", emoji: "👤" }, { en: "Someone", he: "מישהו", pr: "סאמוואן", emoji: "👤" }, { en: "Everyone", he: "כולם", pr: "אבריוואן", emoji: "👥" }, { en: "Nobody", he: "אף אחד", pr: "נובדי", emoji: "🚫" }, { en: "Something", he: "משהו", pr: "סאמת'ינג", emoji: "📦" }, { en: "Nothing", he: "שום דבר", pr: "נאת'ינג", emoji: "🚫" }, { en: "Everything", he: "הכל", pr: "אברית'ינג", emoji: "🌍" }, { en: "All", he: "הכל", pr: "אול", emoji: "🌍" }], numbers: [{ en: "Zero", he: "אפס", pr: "זירו", emoji: "0️⃣" }, { en: "One", he: "אחד", pr: "וואן", emoji: "1️⃣" }, { en: "Two", he: "שניים", pr: "טו", emoji: "2️⃣" }, { en: "Three", he: "שלוש", pr: "סרי", emoji: "3️⃣" }, { en: "Four", he: "ארבע", pr: "פור", emoji: "4️⃣" }, { en: "Five", he: "חמש", pr: "פייב", emoji: "5️⃣" }, { en: "Six", he: "שש", pr: "סיקס", emoji: "6️⃣" }, { en: "Seven", he: "שבע", pr: "סבן", emoji: "7️⃣" }, { en: "Eight", he: "שמונה", pr: "אייט", emoji: "8️⃣" }, { en: "Nine", he: "תשע", pr: "ניין", emoji: "9️⃣" }, { en: "Ten", he: "עשר", pr: "טן", emoji: "🔟" }, { en: "Eleven", he: "אחד עשר", pr: "אלבן", emoji: "1️⃣1️⃣" }, { en: "Twelve", he: "שנים עשר", pr: "טוולב", emoji: "1️⃣2️⃣" }, { en: "Twenty", he: "עשרים", pr: "טוונטי", emoji: "2️⃣0️⃣" }, { en: "Thirty", he: "שלושים", pr: "ת'רטי", emoji: "3️⃣0️⃣" }, { en: "Forty", he: "ארבעים", pr: "פורטי", emoji: "4️⃣0️⃣" }, { en: "Fifty", he: "חמישים", pr: "פיפטי", emoji: "5️⃣0️⃣" }, { en: "Hundred", he: "מאה", pr: "הנדרד", emoji: "💯" }, { en: "Thousand", he: "אלף", pr: "ת'אוזנד", emoji: "🔢" }, { en: "Million", he: "מיליון", pr: "מיליון", emoji: "💰" }, { en: "First", he: "ראשון", pr: "פרסט", emoji: "🥇" }, { en: "Second", he: "שני", pr: "סקנד", emoji: "🥈" }, { en: "Third", he: "שלישי", pr: "ת'רד", emoji: "🥉" }, { en: "Half", he: "חצי", pr: "האף", emoji: "½" }, { en: "Plus", he: "פלוס", pr: "פלאס", emoji: "➕" }, { en: "Minus", he: "מינוס", pr: "מיינס", emoji: "➖" }, { en: "Equals", he: "שווה", pr: "איקווולז", emoji: "🟰" }, { en: "Percent", he: "אחוז", pr: "פרסנט", emoji: "💯" }], verbs: [{ en: "Go", he: "ללכת", pr: "גו", emoji: "🚶" }, { en: "Come", he: "לבוא", pr: "קאם", emoji: "👋" }, { en: "Run", he: "לרוץ", pr: "ראן", emoji: "🏃" }, { en: "Walk", he: "ללכת", pr: "ווק", emoji: "🚶" }, { en: "Jump", he: "לקפוץ", pr: "ג'אמפ", emoji: "🤸" }, { en: "Fly", he: "לעוף", pr: "פליי", emoji: "✈️" }, { en: "Swim", he: "לשחות", pr: "סווים", emoji: "🏊" }, { en: "Eat", he: "לאכול", pr: "איט", emoji: "🍽️" }, { en: "Drink", he: "לשתות", pr: "דרינק", emoji: "🥤" }, { en: "Sleep", he: "לישון", pr: "סליפ", emoji: "😴" }, { en: "Wake", he: "להתעורר", pr: "וויק", emoji: "⏰" }, { en: "Play", he: "לשחק", pr: "פליי", emoji: "🎮" }, { en: "Work", he: "לעבוד", pr: "וורק", emoji: "💼" }, { en: "Study", he: "ללמוד", pr: "סטאדי", emoji: "📚" }, { en: "Learn", he: "ללמוד", pr: "לרן", emoji: "🎓" }, { en: "Teach", he: "ללמד", pr: "טיץ'", emoji: "👨‍🏫" }, { en: "Read", he: "לקרוא", pr: "ריד", emoji: "📖" }, { en: "Write", he: "לכתוב", pr: "רייט", emoji: "✍️" }, { en: "Draw", he: "לצייר", pr: "דרו", emoji: "🎨" }, { en: "Paint", he: "לצבוע", pr: "פיינט", emoji: "🖌️" }, { en: "Sing", he: "לשיר", pr: "סינג", emoji: "🎤" }, { en: "Dance", he: "לרקוד", pr: "דאנס", emoji: "💃" }, { en: "Listen", he: "להקשיב", pr: "ליסן", emoji: "👂" }, { en: "Hear", he: "לשמוע", pr: "היר", emoji: "👂" }, { en: "See", he: "לראות", pr: "סי", emoji: "👁️" }, { en: "Look", he: "להסתכל", pr: "לוק", emoji: "👀" }, { en: "Watch", he: "לצפות", pr: "וואץ'", emoji: "📺" }, { en: "Talk", he: "לדבר", pr: "טוק", emoji: "💬" }, { en: "Speak", he: "לדבר", pr: "ספיק", emoji: "🗣️" }, { en: "Say", he: "לומר", pr: "סיי", emoji: "💬" }, { en: "Tell", he: "לספר", pr: "טל", emoji: "📢" }, { en: "Ask", he: "לשאול", pr: "אסק", emoji: "❓" }, { en: "Answer", he: "לענות", pr: "אנסר", emoji: "💡" }, { en: "Think", he: "לחשוב", pr: "ת'ינק", emoji: "🤔" }, { en: "Know", he: "לדעת", pr: "נו", emoji: "🧠" }, { en: "Understand", he: "להבין", pr: "אנדרסטנד", emoji: "💡" }, { en: "Remember", he: "לזכור", pr: "ריממבר", emoji: "🧠" }, { en: "Forget", he: "לשכוח", pr: "פורגט", emoji: "🤷" }, { en: "Love", he: "לאהוב", pr: "לאב", emoji: "❤️" }, { en: "Like", he: "לחבב", pr: "לייק", emoji: "👍" }, { en: "Hate", he: "לשנוא", pr: "הייט", emoji: "👎" }, { en: "Want", he: "לרצות", pr: "וונט", emoji: "🙏" }, { en: "Need", he: "להזדקק", pr: "ניד", emoji: "🆘" }, { en: "Help", he: "לעזור", pr: "הלפ", emoji: "🤝" }, { en: "Give", he: "לתת", pr: "גיב", emoji: "🎁" }, { en: "Take", he: "לקחת", pr: "טייק", emoji: "✋" }, { en: "Bring", he: "להביא", pr: "ברינג", emoji: "🚚" }, { en: "Get", he: "להשיג", pr: "גט", emoji: "✅" }, { en: "Make", he: "לעשות", pr: "מייק", emoji: "🔨" }, { en: "Do", he: "לעשות", pr: "דו", emoji: "✔️" }, { en: "Buy", he: "לקנות", pr: "ביי", emoji: "🛒" }, { en: "Open", he: "לפתוח", pr: "אופן", emoji: "🔓" }, { en: "Close", he: "לסגור", pr: "קלוז", emoji: "🔒" }, { en: "Start", he: "להתחיל", pr: "סטארט", emoji: "▶️" }, { en: "Stop", he: "לעצור", pr: "סטופ", emoji: "⏹️" }, { en: "Build", he: "לבנות", pr: "בילד", emoji: "🏗️" }, { en: "Break", he: "לשבור", pr: "ברייק", emoji: "💥" }, { en: "Fix", he: "לתקן", pr: "פיקס", emoji: "🔧" }, { en: "Clean", he: "לנקות", pr: "קלין", emoji: "🧹" }, { en: "Cook", he: "לבשל", pr: "קוק", emoji: "🍳" }, { en: "Cut", he: "לחתוך", pr: "קאט", emoji: "✂️" }, { en: "Feel", he: "להרגיש", pr: "פיל", emoji: "💖" }, { en: "Laugh", he: "לצחוק", pr: "לאף", emoji: "😄" }, { en: "Cry", he: "לבכות", pr: "קריי", emoji: "😢" }, { en: "Smile", he: "לחייך", pr: "סמייל", emoji: "😊" }, { en: "Call", he: "להתקשר", pr: "קול", emoji: "📞" }, { en: "Send", he: "לשלוח", pr: "סנד", emoji: "📤" }, { en: "Show", he: "להראות", pr: "שו", emoji: "👉" }, { en: "Try", he: "לנסות", pr: "טריי", emoji: "💪" }], food: [{ en: "Apple", he: "תפוח", pr: "אפל", emoji: "🍎" }, { en: "Banana", he: "בננה", pr: "בננה", emoji: "🍌" }, { en: "Orange", he: "תפוז", pr: "אורנג'", emoji: "🍊" }, { en: "Grape", he: "ענב", pr: "גרייפ", emoji: "🍇" }, { en: "Strawberry", he: "תות", pr: "סטרוברי", emoji: "🍓" }, { en: "Watermelon", he: "אבטיח", pr: "ווטרמלון", emoji: "🍉" }, { en: "Peach", he: "אפרסק", pr: "פיץ'", emoji: "🍑" }, { en: "Pear", he: "אגס", pr: "פר", emoji: "🍐" }, { en: "Cherry", he: "דובדבן", pr: "צ'רי", emoji: "🍒" }, { en: "Lemon", he: "לימון", pr: "למון", emoji: "🍋" }, { en: "Mango", he: "מנגו", pr: "מנגו", emoji: "🥭" }, { en: "Pineapple", he: "אננס", pr: "פיינאפל", emoji: "🍍" }, { en: "Kiwi", he: "קיווי", pr: "קיווי", emoji: "🥝" }, { en: "Coconut", he: "קוקוס", pr: "קוקונאט", emoji: "🥥" }, { en: "Avocado", he: "אבוקדו", pr: "אבוקדו", emoji: "🥑" }, { en: "Tomato", he: "עגבנייה", pr: "טומייטו", emoji: "🍅" }, { en: "Cucumber", he: "מלפפון", pr: "קיוקמבר", emoji: "🥒" }, { en: "Carrot", he: "גזר", pr: "קרוט", emoji: "🥕" }, { en: "Potato", he: "תפוח אדמה", pr: "פוטייטו", emoji: "🥔" }, { en: "Onion", he: "בצל", pr: "אניון", emoji: "🧅" }, { en: "Garlic", he: "שום", pr: "גרליק", emoji: "🧄" }, { en: "Pepper", he: "פלפל", pr: "פפר", emoji: "🌶️" }, { en: "Lettuce", he: "חסה", pr: "לטוס", emoji: "🥬" }, { en: "Broccoli", he: "ברוקולי", pr: "ברוקולי", emoji: "🥦" }, { en: "Corn", he: "תירס", pr: "קורן", emoji: "🌽" }, { en: "Rice", he: "אורז", pr: "רייס", emoji: "🍚" }, { en: "Pasta", he: "פסטה", pr: "פסטה", emoji: "🍝" }, { en: "Bread", he: "לחם", pr: "ברד", emoji: "🍞" }, { en: "Cake", he: "עוגה", pr: "קייק", emoji: "🍰" }, { en: "Cookie", he: "עוגייה", pr: "קוקי", emoji: "🍪" }, { en: "Chocolate", he: "שוקולד", pr: "צ'וקולט", emoji: "🍫" }, { en: "Candy", he: "ממתק", pr: "קנדי", emoji: "🍬" }, { en: "Ice cream", he: "גלידה", pr: "איס קרים", emoji: "🍦" }, { en: "Pizza", he: "פיצה", pr: "פיצה", emoji: "🍕" }, { en: "Hamburger", he: "המבורגר", pr: "המבורגר", emoji: "🍔" }, { en: "Hot dog", he: "נקניקייה", pr: "הוט דוג", emoji: "🌭" }, { en: "Sandwich", he: "כריך", pr: "סנדוויץ'", emoji: "🥪" }, { en: "Salad", he: "סלט", pr: "סלד", emoji: "🥗" }, { en: "Soup", he: "מרק", pr: "סופ", emoji: "🍲" }, { en: "Chicken", he: "עוף", pr: "צ'יקן", emoji: "🍗" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Egg", he: "ביצה", pr: "אג", emoji: "🥚" }, { en: "Cheese", he: "גבינה", pr: "צ'יז", emoji: "🧀" }, { en: "Milk", he: "חלב", pr: "מילק", emoji: "🥛" }, { en: "Butter", he: "חמאה", pr: "באטר", emoji: "🧈" }, { en: "Honey", he: "דבש", pr: "האני", emoji: "🍯" }, { en: "Sugar", he: "סוכר", pr: "שוגר", emoji: "🧂" }, { en: "Salt", he: "מלח", pr: "סולט", emoji: "🧂" }, { en: "Juice", he: "מיץ", pr: "ג'וס", emoji: "🧃" }, { en: "Water", he: "מים", pr: "ווטר", emoji: "💧" }, { en: "Tea", he: "תה", pr: "טי", emoji: "🍵" }, { en: "Coffee", he: "קפה", pr: "קופי", emoji: "☕" }], family: [{ en: "Mother", he: "אמא", pr: "מאד'ר", emoji: "👩" }, { en: "Father", he: "אבא", pr: "פאד'ר", emoji: "👨" }, { en: "Sister", he: "אחות", pr: "סיסטר", emoji: "👧" }, { en: "Brother", he: "אח", pr: "ברד'ר", emoji: "👦" }, { en: "Grandmother", he: "סבתא", pr: "גרנדמאד'ר", emoji: "👵" }, { en: "Grandfather", he: "סבא", pr: "גרנדפאד'ר", emoji: "👴" }, { en: "Aunt", he: "דודה", pr: "אנט", emoji: "👩" }, { en: "Uncle", he: "דוד", pr: "אנקל", emoji: "👨" }, { en: "Cousin", he: "בן דוד", pr: "קאזן", emoji: "👫" }, { en: "Daughter", he: "בת", pr: "דוטר", emoji: "👧" }, { en: "Son", he: "בן", pr: "סאן", emoji: "👦" }, { en: "Wife", he: "אישה", pr: "וויף", emoji: "👰" }, { en: "Husband", he: "בעל", pr: "האזבנד", emoji: "🤵" }, { en: "Parent", he: "הורה", pr: "פרנט", emoji: "👨‍👩‍👧" }, { en: "Child", he: "ילד", pr: "צ'יילד", emoji: "👶" }, { en: "Baby", he: "תינוק", pr: "בייבי", emoji: "👶" }, { en: "Teenager", he: "נער", pr: "טינאייג'ר", emoji: "🧑" }, { en: "Adult", he: "מבוגר", pr: "אדולט", emoji: "👨" }, { en: "Twin", he: "תאום", pr: "טווין", emoji: "👯" }, { en: "Family", he: "משפחה", pr: "פמילי", emoji: "👨‍👩‍👧‍👦" }, { en: "Married", he: "נשוי", pr: "מריד", emoji: "💍" }, { en: "Single", he: "רווק", pr: "סינגל", emoji: "💔" }, { en: "Partner", he: "בן זוג", pr: "פרטנר", emoji: "💑" }, { en: "Bride", he: "כלה", pr: "ברייד", emoji: "👰" }, { en: "Groom", he: "חתן", pr: "גרום", emoji: "🤵" }, { en: "Wedding", he: "חתונה", pr: "ודינג", emoji: "💒" }, { en: "Birthday", he: "יום הולדת", pr: "ברת'דיי", emoji: "🎂" }]
-        }; 
-        
+            ofri: [
+                { en: "At", he: "ב", pr: "את", emoji: "📍" }, { en: "School", he: "בית ספר", pr: "סקול", emoji: "🏫" }, { en: "Name", he: "שם", pr: "ניים", emoji: "📛" }, { en: "Your", he: "שלך", pr: "יור", emoji: "👉" }, { en: "By", he: "ליד", pr: "באיי", emoji: "➡️" }, { en: "You", he: "אתה", pr: "יו", emoji: "👤" }, { en: "Live", he: "לחיות", pr: "ליב", emoji: "🏠" }, { en: "Game", he: "משחק", pr: "גיים", emoji: "🎮" }, { en: "What", he: "מה", pr: "וואט", emoji: "❓" }, { en: "Where", he: "איפה", pr: "וואר", emoji: "🗺️" }, { en: "Ball", he: "כדור", pr: "בול", emoji: "⚽" }, { en: "Desk", he: "שולחן כתיבה", pr: "דסק", emoji: "🪑" }, { en: "House", he: "בית", pr: "האוס", emoji: "🏡" }, { en: "New", he: "חדש", pr: "ניו", emoji: "✨" }, { en: "Friend", he: "חבר", pr: "פרינד", emoji: "👫" }, { en: "Grade", he: "כיתה", pr: "גרייד", emoji: "🎓" }, { en: "Town", he: "עיירה", pr: "טאון", emoji: "🏘️" }, { en: "Teacher", he: "מורה", pr: "טיצ'ר", emoji: "👨‍🏫" }, { en: "Down", he: "למטה", pr: "דאון", emoji: "⬇️" }, { en: "Brown", he: "חום", pr: "בראון", emoji: "🟤" }, { en: "Mouse", he: "עכבר", pr: "מאוס", emoji: "🐭" }, { en: "Pool", he: "בריכה", pr: "פול", emoji: "🏊" }, { en: "Cool", he: "קר", pr: "קול", emoji: "🧊" }, { en: "Test", he: "מבחן", pr: "טסט", emoji: "📝" }, { en: "Girl", he: "ילדה", pr: "גירל", emoji: "👧" }, { en: "Bag", he: "תיק", pr: "בג", emoji: "🎒" }, { en: "Tall", he: "גבוה", pr: "טול", emoji: "📏" }, { en: "In", he: "בתוך", pr: "אין", emoji: "📦" }, { en: "I am", he: "אני", pr: "איי אם", emoji: "🙋" }, { en: "Orange", he: "כתום", pr: "אורנג'", emoji: "🟠" }, { en: "Hat", he: "כובע", pr: "האט", emoji: "🎩" }, { en: "Blue", he: "כחול", pr: "בלו", emoji: "🔵" }, { en: "Small", he: "קטן", pr: "סמול", emoji: "🔻" }, { en: "Old", he: "מבוגר", pr: "אולד", emoji: "👴" }, { en: "How old are you", he: "בן כמה אתה", pr: "האו אולד אר יו", emoji: "🎂" }, { en: "Sister", he: "אחות", pr: "סיסטר", emoji: "👧" }, { en: "Brother", he: "אח", pr: "ברודר", emoji: "👦" }, { en: "Hamburger", he: "המבורגר", pr: "המבורגר", emoji: "🍔" }, { en: "How", he: "איך", pr: "האו", emoji: "🤔" }, { en: "Three", he: "שלוש", pr: "סרי", emoji: "3️⃣" }, { en: "Go", he: "לך", pr: "גו", emoji: "🚶" }, { en: "Talk", he: "לדבר", pr: "טוק", emoji: "💬" }, { en: "Family", he: "משפחה", pr: "פמילי", emoji: "👨‍👩‍👧‍👦" }, { en: "Bird", he: "ציפור", pr: "בירד", emoji: "🐦" }, { en: "Fly", he: "לעוף", pr: "פליי", emoji: "✈️" }, { en: "English", he: "אנגלית", pr: "אינגליש", emoji: "🇬🇧" }, { en: "Lesson", he: "שיעור", pr: "לסון", emoji: "📚" }, { en: "Want", he: "רוצה", pr: "וונט", emoji: "🙏" }, { en: "Nice", he: "נחמד", pr: "נייס", emoji: "😊" }, { en: "Shop", he: "חנות", pr: "שופ", emoji: "🛍️" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Class", he: "כיתה", pr: "קלס", emoji: "🎓" }, { en: "Dress", he: "שמלה", pr: "דרס", emoji: "👗" }, { en: "Sir", he: "אדון", pr: "סיר", emoji: "🎩" }, { en: "Happy", he: "שמח", pr: "הפי", emoji: "😄" }, { en: "Sunny", he: "שמשי", pr: "סאני", emoji: "☀️" }, { en: "Yellow", he: "צהוב", pr: "יילו", emoji: "🟡" }, { en: "Likes", he: "אוהב", pr: "לייקס", emoji: "❤️" }, { en: "Fun", he: "כיף", pr: "פאן", emoji: "🎉" }, { en: "Dog", he: "כלב", pr: "דוג", emoji: "🐕" }, { en: "Cat", he: "חתול", pr: "קאט", emoji: "🐈" }, { en: "Rabbit", he: "ארנב", pr: "רביט", emoji: "🐰" }, { en: "Age", he: "גיל", pr: "אייג'", emoji: "🎂" }, { en: "Pet", he: "חיית מחמד", pr: "פט", emoji: "🐾" }, { en: "Book", he: "ספר", pr: "בוק", emoji: "📖" }, { en: "Have", he: "יש", pr: "האב", emoji: "✅" }, { en: "Pencil", he: "עיפרון", pr: "פנסיל", emoji: "✏️" }, { en: "Don't", he: "לא", pr: "דונט", emoji: "🚫" }, { en: "Paper", he: "נייר", pr: "פפר", emoji: "📄" }, { en: "Lets go", he: "בוא נלך", pr: "לטס גו", emoji: "🏃" }, { en: "Look", he: "תראה", pr: "לוק", emoji: "👀" }, { en: "Good", he: "טוב", pr: "גוד", emoji: "👍" }, { en: "Board", he: "לוח", pr: "בורד", emoji: "📋" }, { en: "Eraser", he: "מחק", pr: "אירייזר", emoji: "🧹" }, { en: "Need", he: "צריך", pr: "ניד", emoji: "🆘" }, { en: "Chair", he: "כסא", pr: "צ'ייר", emoji: "💺" }, { en: "Notebook", he: "מחברת", pr: "נוטבוק", emoji: "📓" }, { en: "Homework", he: "שיעורי בית", pr: "הומוורק", emoji: "📝" }, { en: "Lunch", he: "ארוחת צהריים", pr: "לאנץ'", emoji: "🍽️" }, { en: "Green", he: "ירוק", pr: "גרין", emoji: "🟢" }, { en: "Phone", he: "טלפון", pr: "פון", emoji: "📱" }, { en: "Number", he: "מספר", pr: "נמבר", emoji: "🔢" }, { en: "Street", he: "רחוב", pr: "סטריט", emoji: "🛣️" }, { en: "Please", he: "בבקשה", pr: "פליז", emoji: "🙏" }, { en: "Food", he: "אוכל", pr: "פוד", emoji: "🍴" }, { en: "Write", he: "כותב", pr: "רייט", emoji: "✍️" }, { en: "Pupil", he: "תלמיד", pr: "פיופיל", emoji: "👨‍🎓" }, { en: "Meet", he: "פוגש", pr: "מיט", emoji: "🤝" }, { en: "He", he: "הוא", pr: "הי", emoji: "👨" }, { en: "She", he: "היא", pr: "שי", emoji: "👩" }, { en: "White", he: "לבן", pr: "וואייט", emoji: "⚪" }, { en: "Math", he: "חשבון", pr: "מאט'", emoji: "🔢" }, { en: "Music", he: "מוזיקה", pr: "מיוזיק", emoji: "🎵" }, { en: "Park", he: "פארק", pr: "פארק", emoji: "🌳" }, { en: "Morning", he: "בוקר", pr: "מורנינג", emoji: "🌅" }, { en: "Party", he: "מסיבה", pr: "פרטי", emoji: "🎊" }, { en: "Help", he: "עזרה", pr: "הלפ", emoji: "🆘" }, { en: "Computer", he: "מחשב", pr: "קומפיוטר", emoji: "💻" }, { en: "Learn", he: "למד", pr: "לרן", emoji: "📚" }, { en: "Friday", he: "שישי", pr: "פריידיי", emoji: "📅" }
+            ],
+            animals: [{ en: "Dog", he: "כלב", pr: "דוג", emoji: "🐕" }, { en: "Cat", he: "חתול", pr: "קט", emoji: "🐈" }, { en: "Bird", he: "ציפור", pr: "בירד", emoji: "🐦" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Rabbit", he: "ארנב", pr: "רביט", emoji: "🐰" }, { en: "Mouse", he: "עכבר", pr: "מאוס", emoji: "🐭" }, { en: "Elephant", he: "פיל", pr: "אלפנט", emoji: "🐘" }, { en: "Lion", he: "אריה", pr: "ליון", emoji: "🦁" }, { en: "Tiger", he: "נמר", pr: "טייגר", emoji: "🐯" }, { en: "Bear", he: "דוב", pr: "בר", emoji: "🐻" }, { en: "Monkey", he: "קוף", pr: "מאנקי", emoji: "🐵" }, { en: "Giraffe", he: "ג'ירפה", pr: "ג'ירף", emoji: "🦒" }, { en: "Zebra", he: "זברה", pr: "זיברה", emoji: "🦓" }, { en: "Horse", he: "סוס", pr: "הורס", emoji: "🐴" }, { en: "Cow", he: "פרה", pr: "קאו", emoji: "🐄" }, { en: "Sheep", he: "כבשה", pr: "שיפ", emoji: "🐑" }, { en: "Goat", he: "עז", pr: "גוט", emoji: "🐐" }, { en: "Pig", he: "חזיר", pr: "פיג", emoji: "🐷" }, { en: "Chicken", he: "תרנגולת", pr: "צ'יקן", emoji: "🐔" }, { en: "Duck", he: "ברווז", pr: "דאק", emoji: "🦆" }, { en: "Turkey", he: "הודו", pr: "טרקי", emoji: "🦃" }, { en: "Penguin", he: "פינגווין", pr: "פנגווין", emoji: "🐧" }, { en: "Owl", he: "ינשוף", pr: "אאול", emoji: "🦉" }, { en: "Eagle", he: "נשר", pr: "איגל", emoji: "🦅" }, { en: "Parrot", he: "תוכי", pr: "פרוט", emoji: "🦜" }, { en: "Frog", he: "צפרדע", pr: "פרוג", emoji: "🐸" }, { en: "Snake", he: "נחש", pr: "סנייק", emoji: "🐍" }, { en: "Turtle", he: "צב", pr: "טרטל", emoji: "🐢" }, { en: "Crocodile", he: "תנין", pr: "קרוקודייל", emoji: "🐊" }, { en: "Butterfly", he: "פרפר", pr: "באטרפליי", emoji: "🦋" }, { en: "Bee", he: "דבורה", pr: "בי", emoji: "🐝" }, { en: "Ant", he: "נמלה", pr: "אנט", emoji: "🐜" }, { en: "Spider", he: "עכביש", pr: "ספיידר", emoji: "🕷️" }, { en: "Dolphin", he: "דולפין", pr: "דולפין", emoji: "🐬" }, { en: "Whale", he: "לוויתן", pr: "וויל", emoji: "🐋" }, { en: "Shark", he: "כריש", pr: "שארק", emoji: "🦈" }, { en: "Octopus", he: "תמנון", pr: "אוקטופוס", emoji: "🐙" }, { en: "Crab", he: "סרטן", pr: "קרב", emoji: "🦀" }, { en: "Kangaroo", he: "קנגרו", pr: "קנגרו", emoji: "🦘" }, { en: "Koala", he: "קואלה", pr: "קואלה", emoji: "🐨" }, { en: "Panda", he: "פנדה", pr: "פנדה", emoji: "🐼" }, { en: "Camel", he: "גמל", pr: "קמל", emoji: "🐫" }, { en: "Deer", he: "צבי", pr: "דיר", emoji: "🦌" }, { en: "Squirrel", he: "סנאי", pr: "סקווירל", emoji: "🐿️" }, { en: "Wolf", he: "זאב", pr: "וולף", emoji: "🐺" }, { en: "Fox", he: "שועל", pr: "פוקס", emoji: "🦊" }, { en: "Hamster", he: "אוגר", pr: "המסטר", emoji: "🐹" }, { en: "Peacock", he: "טווס", pr: "פיקוק", emoji: "🦚" }, { en: "Flamingo", he: "פלמינגו", pr: "פלמינגו", emoji: "🦩" }, { en: "Rhino", he: "קרנף", pr: "ריינו", emoji: "🦏" }, { en: "Hippo", he: "היפופוטם", pr: "היפו", emoji: "🦛" }, { en: "Cheetah", he: "ברדלס", pr: "צ'יטה", emoji: "🐆" }, { en: "Gorilla", he: "גורילה", pr: "גורילה", emoji: "🦍" }],
+            colors: [{ en: "Red", he: "אדום", pr: "רד", emoji: "🔴" }, { en: "Blue", he: "כחול", pr: "בלו", emoji: "🔵" }, { en: "Yellow", he: "צהוב", pr: "ילו", emoji: "🟡" }, { en: "Green", he: "ירוק", pr: "גרין", emoji: "🟢" }, { en: "Orange", he: "כתום", pr: "אורנג'", emoji: "🟠" }, { en: "Purple", he: "סגול", pr: "פרפל", emoji: "🟣" }, { en: "Pink", he: "ורוד", pr: "פינק", emoji: "🩷" }, { en: "Brown", he: "חום", pr: "בראון", emoji: "🟤" }, { en: "Black", he: "שחור", pr: "בלק", emoji: "⚫" }, { en: "White", he: "לבן", pr: "וויט", emoji: "⚪" }, { en: "Gray", he: "אפור", pr: "גריי", emoji: "🩶" }, { en: "Gold", he: "זהב", pr: "גולד", emoji: "🥇" }, { en: "Silver", he: "כסף", pr: "סילבר", emoji: "🥈" }, { en: "Beige", he: "בז'", pr: "בייג'", emoji: "🟤" }, { en: "Turquoise", he: "טורקיז", pr: "טורקווייז", emoji: "💎" }, { en: "Violet", he: "סגול בהיר", pr: "ויולט", emoji: "🟣" }, { en: "Indigo", he: "אינדיגו", pr: "אינדיגו", emoji: "🔵" }, { en: "Magenta", he: "מג'נטה", pr: "מג'נטה", emoji: "🩷" }, { en: "Cyan", he: "ציאן", pr: "סייאן", emoji: "🔵" }, { en: "Lime", he: "ירוק ליים", pr: "ליים", emoji: "🟢" }, { en: "Navy", he: "כחול כהה", pr: "נייבי", emoji: "🔵" }, { en: "Olive", he: "ירוק זית", pr: "אוליב", emoji: "🫒" }, { en: "Coral", he: "אלמוג", pr: "קורל", emoji: "🪸" }, { en: "Peach", he: "אפרסק", pr: "פיץ'", emoji: "🍑" }, { en: "Mint", he: "מנטה", pr: "מינט", emoji: "🌿" }, { en: "Lavender", he: "לבנדר", pr: "לבנדר", emoji: "💜" }, { en: "Cream", he: "קרם", pr: "קרים", emoji: "🍦" }, { en: "Ivory", he: "שנהב", pr: "איבורי", emoji: "🦷" }, { en: "Cherry", he: "דובדבן", pr: "צ'רי", emoji: "🍒" }, { en: "Rose", he: "ורד", pr: "רוז", emoji: "🌹" }, { en: "Lilac", he: "לילך", pr: "ליילק", emoji: "💜" }, { en: "Grape", he: "ענב", pr: "גרייפ", emoji: "🍇" }, { en: "Sky blue", he: "תכלת", pr: "סקיי בלו", emoji: "☁️" }, { en: "Emerald", he: "אמרלד", pr: "אמרלד", emoji: "💚" }, { en: "Jade", he: "ירוק ג'ייד", pr: "ג'ייד", emoji: "💚" }, { en: "Forest green", he: "ירוק יער", pr: "פורסט גרין", emoji: "🌲" }, { en: "Lemon", he: "לימון", pr: "למון", emoji: "🍋" }, { en: "Bronze", he: "ברונזה", pr: "ברונז", emoji: "🥉" }, { en: "Chocolate", he: "שוקולד", pr: "צ'וקולט", emoji: "🍫" }, { en: "Coffee", he: "קפה", pr: "קופי", emoji: "☕" }],
+            pronouns: [{ en: "I", he: "אני", pr: "איי", emoji: "🙋" }, { en: "You", he: "אתה/את", pr: "יו", emoji: "👉" }, { en: "He", he: "הוא", pr: "הי", emoji: "👨" }, { en: "She", he: "היא", pr: "שי", emoji: "👩" }, { en: "It", he: "זה/זו", pr: "איט", emoji: "👈" }, { en: "We", he: "אנחנו", pr: "ווי", emoji: "👥" }, { en: "They", he: "הם/הן", pr: "דיי", emoji: "👫" }, { en: "Me", he: "אותי", pr: "מי", emoji: "🙋" }, { en: "Him", he: "אותו", pr: "הים", emoji: "👨" }, { en: "Her", he: "אותה", pr: "הר", emoji: "👩" }, { en: "Us", he: "אותנו", pr: "אס", emoji: "👥" }, { en: "Them", he: "אותם", pr: "דם", emoji: "👫" }, { en: "My", he: "שלי", pr: "מיי", emoji: "🏠" }, { en: "Your", he: "שלך", pr: "יור", emoji: "👉" }, { en: "His", he: "שלו", pr: "היז", emoji: "👨" }, { en: "Her", he: "שלה", pr: "הר", emoji: "👩" }, { en: "Our", he: "שלנו", pr: "אואר", emoji: "👥" }, { en: "Their", he: "שלהם", pr: "דייר", emoji: "👫" }, { en: "Mine", he: "שלי", pr: "מיין", emoji: "✋" }, { en: "Yours", he: "שלך", pr: "יורז", emoji: "👉" }, { en: "This", he: "זה", pr: "דיס", emoji: "👈" }, { en: "That", he: "ההוא", pr: "דאט", emoji: "☝️" }, { en: "Who", he: "מי", pr: "הו", emoji: "❓" }, { en: "What", he: "מה", pr: "וואט", emoji: "❓" }, { en: "Which", he: "איזה", pr: "וויץ'", emoji: "🤔" }, { en: "Anyone", he: "מישהו", pr: "אניוואן", emoji: "👤" }, { en: "Someone", he: "מישהו", pr: "סאמוואן", emoji: "👤" }, { en: "Everyone", he: "כולם", pr: "אבריוואן", emoji: "👥" }, { en: "Nobody", he: "אף אחד", pr: "נובדי", emoji: "🚫" }, { en: "Something", he: "משהו", pr: "סאמת'ינג", emoji: "📦" }, { en: "Nothing", he: "שום דבר", pr: "נאת'ינג", emoji: "🚫" }, { en: "Everything", he: "הכל", pr: "אברית'ינג", emoji: "🌍" }, { en: "All", he: "הכל", pr: "אול", emoji: "🌍" }],
+            numbers: [{ en: "Zero", he: "אפס", pr: "זירו", emoji: "0️⃣" }, { en: "One", he: "אחד", pr: "וואן", emoji: "1️⃣" }, { en: "Two", he: "שניים", pr: "טו", emoji: "2️⃣" }, { en: "Three", he: "שלוש", pr: "סרי", emoji: "3️⃣" }, { en: "Four", he: "ארבע", pr: "פור", emoji: "4️⃣" }, { en: "Five", he: "חמש", pr: "פייב", emoji: "5️⃣" }, { en: "Six", he: "שש", pr: "סיקס", emoji: "6️⃣" }, { en: "Seven", he: "שבע", pr: "סבן", emoji: "7️⃣" }, { en: "Eight", he: "שמונה", pr: "אייט", emoji: "8️⃣" }, { en: "Nine", he: "תשע", pr: "ניין", emoji: "9️⃣" }, { en: "Ten", he: "עשר", pr: "טן", emoji: "🔟" }, { en: "Eleven", he: "אחד עשר", pr: "אלבן", emoji: "1️⃣1️⃣" }, { en: "Twelve", he: "שנים עשר", pr: "טוולב", emoji: "1️⃣2️⃣" }, { en: "Twenty", he: "עשרים", pr: "טוונטי", emoji: "2️⃣0️⃣" }, { en: "Thirty", he: "שלושים", pr: "ת'רטי", emoji: "3️⃣0️⃣" }, { en: "Forty", he: "ארבעים", pr: "פורטי", emoji: "4️⃣0️⃣" }, { en: "Fifty", he: "חמישים", pr: "פיפטי", emoji: "5️⃣0️⃣" }, { en: "Hundred", he: "מאה", pr: "הנדרד", emoji: "💯" }, { en: "Thousand", he: "אלף", pr: "ת'אוזנד", emoji: "🔢" }, { en: "Million", he: "מיליון", pr: "מיליון", emoji: "💰" }, { en: "First", he: "ראשון", pr: "פרסט", emoji: "🥇" }, { en: "Second", he: "שני", pr: "סקנד", emoji: "🥈" }, { en: "Third", he: "שלישי", pr: "ת'רד", emoji: "🥉" }, { en: "Half", he: "חצי", pr: "האף", emoji: "½" }, { en: "Plus", he: "פלוס", pr: "פלאס", emoji: "➕" }, { en: "Minus", he: "מינוס", pr: "מיינס", emoji: "➖" }, { en: "Equals", he: "שווה", pr: "איקווולז", emoji: "🟰" }, { en: "Percent", he: "אחוז", pr: "פרסנט", emoji: "💯" }],
+            verbs: [{ en: "Go", he: "ללכת", pr: "גו", emoji: "🚶" }, { en: "Come", he: "לבוא", pr: "קאם", emoji: "👋" }, { en: "Run", he: "לרוץ", pr: "ראן", emoji: "🏃" }, { en: "Walk", he: "ללכת", pr: "ווק", emoji: "🚶" }, { en: "Jump", he: "לקפוץ", pr: "ג'אמפ", emoji: "🤸" }, { en: "Fly", he: "לעוף", pr: "פליי", emoji: "✈️" }, { en: "Swim", he: "לשחות", pr: "סווים", emoji: "🏊" }, { en: "Eat", he: "לאכול", pr: "איט", emoji: "🍽️" }, { en: "Drink", he: "לשתות", pr: "דרינק", emoji: "🥤" }, { en: "Sleep", he: "לישון", pr: "סליפ", emoji: "😴" }, { en: "Wake", he: "להתעורר", pr: "וויק", emoji: "⏰" }, { en: "Play", he: "לשחק", pr: "פליי", emoji: "🎮" }, { en: "Work", he: "לעבוד", pr: "וורק", emoji: "💼" }, { en: "Study", he: "ללמוד", pr: "סטאדי", emoji: "📚" }, { en: "Learn", he: "ללמוד", pr: "לרן", emoji: "🎓" }, { en: "Teach", he: "ללמד", pr: "טיץ'", emoji: "👨‍🏫" }, { en: "Read", he: "לקרוא", pr: "ריד", emoji: "📖" }, { en: "Write", he: "לכתוב", pr: "רייט", emoji: "✍️" }, { en: "Draw", he: "לצייר", pr: "דרו", emoji: "🎨" }, { en: "Paint", he: "לצבוע", pr: "פיינט", emoji: "🖌️" }, { en: "Sing", he: "לשיר", pr: "סינג", emoji: "🎤" }, { en: "Dance", he: "לרקוד", pr: "דאנס", emoji: "💃" }, { en: "Listen", he: "להקשיב", pr: "ליסן", emoji: "👂" }, { en: "Hear", he: "לשמוע", pr: "היר", emoji: "👂" }, { en: "See", he: "לראות", pr: "סי", emoji: "👁️" }, { en: "Look", he: "להסתכל", pr: "לוק", emoji: "👀" }, { en: "Watch", he: "לצפות", pr: "וואץ'", emoji: "📺" }, { en: "Talk", he: "לדבר", pr: "טוק", emoji: "💬" }, { en: "Speak", he: "לדבר", pr: "ספיק", emoji: "🗣️" }, { en: "Say", he: "לומר", pr: "סיי", emoji: "💬" }, { en: "Tell", he: "לספר", pr: "טל", emoji: "📢" }, { en: "Ask", he: "לשאול", pr: "אסק", emoji: "❓" }, { en: "Answer", he: "לענות", pr: "אנסר", emoji: "💡" }, { en: "Think", he: "לחשוב", pr: "ת'ינק", emoji: "🤔" }, { en: "Know", he: "לדעת", pr: "נו", emoji: "🧠" }, { en: "Understand", he: "להבין", pr: "אנדרסטנד", emoji: "💡" }, { en: "Remember", he: "לזכור", pr: "ריממבר", emoji: "🧠" }, { en: "Forget", he: "לשכוח", pr: "פורגט", emoji: "🤷" }, { en: "Love", he: "לאהוב", pr: "לאב", emoji: "❤️" }, { en: "Like", he: "לחבב", pr: "לייק", emoji: "👍" }, { en: "Hate", he: "לשנוא", pr: "הייט", emoji: "👎" }, { en: "Want", he: "לרצות", pr: "וונט", emoji: "🙏" }, { en: "Need", he: "להזדקק", pr: "ניד", emoji: "🆘" }, { en: "Help", he: "לעזור", pr: "הלפ", emoji: "🤝" }, { en: "Give", he: "לתת", pr: "גיב", emoji: "🎁" }, { en: "Take", he: "לקחת", pr: "טייק", emoji: "✋" }, { en: "Bring", he: "להביא", pr: "ברינג", emoji: "🚚" }, { en: "Get", he: "להשיג", pr: "גט", emoji: "✅" }, { en: "Make", he: "לעשות", pr: "מייק", emoji: "🔨" }, { en: "Do", he: "לעשות", pr: "דו", emoji: "✔️" }, { en: "Buy", he: "לקנות", pr: "ביי", emoji: "🛒" }, { en: "Open", he: "לפתוח", pr: "אופן", emoji: "🔓" }, { en: "Close", he: "לסגור", pr: "קלוז", emoji: "🔒" }, { en: "Start", he: "להתחיל", pr: "סטארט", emoji: "▶️" }, { en: "Stop", he: "לעצור", pr: "סטופ", emoji: "⏹️" }, { en: "Build", he: "לבנות", pr: "בילד", emoji: "🏗️" }, { en: "Break", he: "לשבור", pr: "ברייק", emoji: "💥" }, { en: "Fix", he: "לתקן", pr: "פיקס", emoji: "🔧" }, { en: "Clean", he: "לנקות", pr: "קלין", emoji: "🧹" }, { en: "Cook", he: "לבשל", pr: "קוק", emoji: "🍳" }, { en: "Cut", he: "לחתוך", pr: "קאט", emoji: "✂️" }, { en: "Feel", he: "להרגיש", pr: "פיל", emoji: "💖" }, { en: "Laugh", he: "לצחוק", pr: "לאף", emoji: "😄" }, { en: "Cry", he: "לבכות", pr: "קריי", emoji: "😢" }, { en: "Smile", he: "לחייך", pr: "סמייל", emoji: "😊" }, { en: "Call", he: "להתקשר", pr: "קול", emoji: "📞" }, { en: "Send", he: "לשלוח", pr: "סנד", emoji: "📤" }, { en: "Show", he: "להראות", pr: "שו", emoji: "👉" }, { en: "Try", he: "לנסות", pr: "טריי", emoji: "💪" }],
+            food: [{ en: "Apple", he: "תפוח", pr: "אפל", emoji: "🍎" }, { en: "Banana", he: "בננה", pr: "בננה", emoji: "🍌" }, { en: "Orange", he: "תפוז", pr: "אורנג'", emoji: "🍊" }, { en: "Grape", he: "ענב", pr: "גרייפ", emoji: "🍇" }, { en: "Strawberry", he: "תות", pr: "סטרוברי", emoji: "🍓" }, { en: "Watermelon", he: "אבטיח", pr: "ווטרמלון", emoji: "🍉" }, { en: "Peach", he: "אפרסק", pr: "פיץ'", emoji: "🍑" }, { en: "Pear", he: "אגס", pr: "פר", emoji: "🍐" }, { en: "Cherry", he: "דובדבן", pr: "צ'רי", emoji: "🍒" }, { en: "Lemon", he: "לימון", pr: "למון", emoji: "🍋" }, { en: "Mango", he: "מנגו", pr: "מנגו", emoji: "🥭" }, { en: "Pineapple", he: "אננס", pr: "פיינאפל", emoji: "🍍" }, { en: "Kiwi", he: "קיווי", pr: "קיווי", emoji: "🥝" }, { en: "Coconut", he: "קוקוס", pr: "קוקונאט", emoji: "🥥" }, { en: "Avocado", he: "אבוקדו", pr: "אבוקדו", emoji: "🥑" }, { en: "Tomato", he: "עגבנייה", pr: "טומייטו", emoji: "🍅" }, { en: "Cucumber", he: "מלפפון", pr: "קיוקמבר", emoji: "🥒" }, { en: "Carrot", he: "גזר", pr: "קרוט", emoji: "🥕" }, { en: "Potato", he: "תפוח אדמה", pr: "פוטייטו", emoji: "🥔" }, { en: "Onion", he: "בצל", pr: "אניון", emoji: "🧅" }, { en: "Garlic", he: "שום", pr: "גרליק", emoji: "🧄" }, { en: "Pepper", he: "פלפל", pr: "פפר", emoji: "🌶️" }, { en: "Lettuce", he: "חסה", pr: "לטוס", emoji: "🥬" }, { en: "Broccoli", he: "ברוקולי", pr: "ברוקולי", emoji: "🥦" }, { en: "Corn", he: "תירס", pr: "קורן", emoji: "🌽" }, { en: "Rice", he: "אורז", pr: "רייס", emoji: "🍚" }, { en: "Pasta", he: "פסטה", pr: "פסטה", emoji: "🍝" }, { en: "Bread", he: "לחם", pr: "ברד", emoji: "🍞" }, { en: "Cake", he: "עוגה", pr: "קייק", emoji: "🍰" }, { en: "Cookie", he: "עוגייה", pr: "קוקי", emoji: "🍪" }, { en: "Chocolate", he: "שוקולד", pr: "צ'וקולט", emoji: "🍫" }, { en: "Candy", he: "ממתק", pr: "קנדי", emoji: "🍬" }, { en: "Ice cream", he: "גלידה", pr: "איס קרים", emoji: "🍦" }, { en: "Pizza", he: "פיצה", pr: "פיצה", emoji: "🍕" }, { en: "Hamburger", he: "המבורגר", pr: "המבורגר", emoji: "🍔" }, { en: "Hot dog", he: "נקניקייה", pr: "הוט דוג", emoji: "🌭" }, { en: "Sandwich", he: "כריך", pr: "סנדוויץ'", emoji: "🥪" }, { en: "Salad", he: "סלט", pr: "סלד", emoji: "🥗" }, { en: "Soup", he: "מרק", pr: "סופ", emoji: "🍲" }, { en: "Chicken", he: "עוף", pr: "צ'יקן", emoji: "🍗" }, { en: "Fish", he: "דג", pr: "פיש", emoji: "🐟" }, { en: "Egg", he: "ביצה", pr: "אג", emoji: "🥚" }, { en: "Cheese", he: "גבינה", pr: "צ'יז", emoji: "🧀" }, { en: "Milk", he: "חלב", pr: "מילק", emoji: "🥛" }, { en: "Butter", he: "חמאה", pr: "באטר", emoji: "🧈" }, { en: "Honey", he: "דבש", pr: "האני", emoji: "🍯" }, { en: "Sugar", he: "סוכר", pr: "שוגר", emoji: "🧂" }, { en: "Salt", he: "מלח", pr: "סולט", emoji: "🧂" }, { en: "Juice", he: "מיץ", pr: "ג'וס", emoji: "🧃" }, { en: "Water", he: "מים", pr: "ווטר", emoji: "💧" }, { en: "Tea", he: "תה", pr: "טי", emoji: "🍵" }, { en: "Coffee", he: "קפה", pr: "קופי", emoji: "☕" }],
+            family: [{ en: "Mother", he: "אמא", pr: "מאד'ר", emoji: "👩" }, { en: "Father", he: "אבא", pr: "פאד'ר", emoji: "👨" }, { en: "Sister", he: "אחות", pr: "סיסטר", emoji: "👧" }, { en: "Brother", he: "אח", pr: "ברד'ר", emoji: "👦" }, { en: "Grandmother", he: "סבתא", pr: "גרנדמאד'ר", emoji: "👵" }, { en: "Grandfather", he: "סבא", pr: "גרנדפאד'ר", emoji: "👴" }, { en: "Aunt", he: "דודה", pr: "אנט", emoji: "👩" }, { en: "Uncle", he: "דוד", pr: "אנקל", emoji: "👨" }, { en: "Cousin", he: "בן דוד", pr: "קאזן", emoji: "👫" }, { en: "Daughter", he: "בת", pr: "דוטר", emoji: "👧" }, { en: "Son", he: "בן", pr: "סאן", emoji: "👦" }, { en: "Wife", he: "אישה", pr: "וויף", emoji: "👰" }, { en: "Husband", he: "בעל", pr: "האזבנד", emoji: "🤵" }, { en: "Parent", he: "הורה", pr: "פרנט", emoji: "👨‍👩‍👧" }, { en: "Child", he: "ילד", pr: "צ'יילד", emoji: "👶" }, { en: "Baby", he: "תינוק", pr: "בייבי", emoji: "👶" }, { en: "Teenager", he: "נער", pr: "טינאייג'ר", emoji: "🧑" }, { en: "Adult", he: "מבוגר", pr: "אדולט", emoji: "👨" }, { en: "Twin", he: "תאום", pr: "טווין", emoji: "👯" }, { en: "Family", he: "משפחה", pr: "פמילי", emoji: "👨‍👩‍👧‍👦" }, { en: "Married", he: "נשוי", pr: "מריד", emoji: "💍" }, { en: "Single", he: "רווק", pr: "סינגל", emoji: "💔" }, { en: "Partner", he: "בן זוג", pr: "פרטנר", emoji: "💑" }, { en: "Bride", he: "כלה", pr: "ברייד", emoji: "👰" }, { en: "Groom", he: "חתן", pr: "גרום", emoji: "🤵" }, { en: "Wedding", he: "חתונה", pr: "ודינג", emoji: "💒" }, { en: "Birthday", he: "יום הולדת", pr: "ברת'דיי", emoji: "🎂" }]
+        };
+
+        const topicNames = {
+            inbar_dec: '❄️ מבחן ענבר דצמבר',
+            inbar_test: '💎 מבחן ענבר (Unit 3)',
+            inbar_words: '✏️ מילים למבחן ענבר',
+            ofri: '📚 מילים משיעור עופרי',
+            ofri_test: '📝 מבחן אנגלית ד1',
+            animals: '🦁 בעלי חיים',
+            colors: '🎨 צבעים',
+            pronouns: '👤 כינויים',
+            numbers: '🔢 מספרים',
+            verbs: '🏃 פעלים',
+            food: '🍕 אוכל',
+            family: '👨‍👩‍👧 משפחה',
+            all: '🌟 כל המילים',
+            global_mistakes: '🧠 בנק הטעויות'
+        };
+
         const allWords = Object.values(wordBanks).flat();
-        
-        let currentTopic = null, currentDirection = 'en-he', currentPool = [], mistakes = [], currentWord = {}, score = 0, questionsAnswered = 0, currentAttempts = 3; 
-        
-        let persistentPool = [];
-        let originalCategorySize = 0; // גודל המאגר המקורי לחישוב מנייה
-        let maxQuestions = 10; // מעכשיו הוא משתנה
-        
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)(); 
 
-        function playSoftSound(t) { const e = audioCtx.createOscillator(), o = audioCtx.createGain(); e.type = 'sine', 'correct' === t ? (e.frequency.setValueAtTime(880, audioCtx.currentTime), o.gain.setValueAtTime(.05, audioCtx.currentTime), o.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .4)) : (e.frequency.setValueAtTime(220, audioCtx.currentTime), o.gain.setValueAtTime(.05, audioCtx.currentTime), o.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .3)), e.connect(o), o.connect(audioCtx.destination), e.start(), e.stop(audioCtx.currentTime + .4) } 
-        
-        function speakWord() { if ('sentence' === currentDirection) return speakSentence(document.getElementById('word').innerText, sentenceFlow); window.speechSynthesis.cancel(); const t = new SpeechSynthesisUtterance('en-he' === currentDirection ? currentWord.en : currentWord.he); t.lang = 'en-he' === currentDirection ? 'en-US' : 'he-IL', t.rate = .8, window.speechSynthesis.speak(t) } 
+        // ===== ניהול שמירת התקדמות ב-localStorage =====
+        const STORAGE_DONE_PREFIX = 'eng_game_done_v2_';
+        const STORAGE_MISTAKES_KEY = 'eng_game_mistakes_bank_v2';
 
-        function selectTopic(t) { 
-            if (currentTopic !== t) {
-                currentTopic = t;
-                const source = 'all' === t ? allWords : wordBanks[t];
-                persistentPool = [...source];
-                originalCategorySize = source.length;
+        function getDoneSet(topic) {
+            try {
+                const raw = localStorage.getItem(STORAGE_DONE_PREFIX + topic);
+                return new Set(raw ? JSON.parse(raw) : []);
+            } catch (e) {
+                return new Set();
             }
-            
-            document.getElementById('topic-screen').style.display = 'none', document.getElementById('direction-screen').style.display = 'block'; 
-            const e = { inbar_test: '💎 מבחן ענבר (Unit 3)', inbar_words: '✏️ מילים למבחן ענבר', ofri: '📚 מילים משיעור עופרי', ofri_test: 'מבחן אנגלית ד1', animals: '🦁 בעלי חיים', colors: '🎨 צבעים', pronouns: '👤 כינויים', numbers: '🔢 מספרים', verbs: '🏃 פעלים', food: '🍕 אוכל', family: '👨‍👩‍👧 משפחה', all: '🌟 כל המילים' };
-            const hasSentences = ('all' === t ? allWords : wordBanks[t]).some(w => w.s);
-            document.getElementById('btn-sentence').style.display = hasSentences ? 'inline-block' : 'none';
-            if (!hasSentences && 'sentence' === currentDirection) selectDirection('en-he');
-            document.getElementById('selected-topic-info').innerHTML = `נושא נבחר: <strong>${e[t]}</strong><br>מילים שנותרו במאגר: ${persistentPool.length} / ${originalCategorySize}` 
-        } 
+        }
 
-        function selectDirection(t) { currentDirection = t, document.getElementById('btn-en-he').classList.toggle('active', 'en-he' === t), document.getElementById('btn-he-en').classList.toggle('active', 'he-en' === t), document.getElementById('btn-sentence').classList.toggle('active', 'sentence' === t) } 
+        function saveDoneSet(topic, setObj) {
+            try {
+                localStorage.setItem(STORAGE_DONE_PREFIX + topic, JSON.stringify([...setObj]));
+            } catch (e) {}
+        }
 
-        function startGame() { 
-            if (persistentPool.length === 0) {
-                const source = 'all' === currentTopic ? allWords : wordBanks[currentTopic];
-                persistentPool = [...source];
+        function getGlobalMistakes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_MISTAKES_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
             }
-            
-            if ('sentence' === currentDirection && !persistentPool.some(w => w.s)) {
-                persistentPool = [...('all' === currentTopic ? allWords : wordBanks[currentTopic])];
+        }
+
+        function saveGlobalMistakes(list) {
+            try {
+                localStorage.setItem(STORAGE_MISTAKES_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function addGlobalMistake(wordObj) {
+            const list = getGlobalMistakes();
+            if (!list.find(w => w.en.toLowerCase() === wordObj.en.toLowerCase())) {
+                list.push(wordObj);
+                saveGlobalMistakes(list);
             }
-            currentPool = 'sentence' === currentDirection ? persistentPool.filter(w => w.s) : [...persistentPool];
-            mistakes = [], score = 0, questionsAnswered = 0, maxQuestions = Math.min(10, currentPool.length); // סבב רגיל הוא 10
-            resetWordStyle();
-            
-            document.getElementById('direction-screen').style.display = 'none', document.getElementById('game-screen').style.display = 'block', document.getElementById('speaker').style.display = 'en-he' === currentDirection ? 'inline-block' : 'none', nextQuestion() 
-        } 
+        }
 
-        function nextQuestion() { 
-            if (questionsAnswered >= maxQuestions || 0 === currentPool.length) return void showSummary(); 
-            questionsAnswered++, currentAttempts = 3, document.getElementById('question-count').innerText = `שאלה: ${questionsAnswered}/${maxQuestions}`, document.getElementById('attempts').innerText = 'ניסיונות נותרים: 3', document.getElementById('score').innerText = `ניקוד: ${score}`, document.getElementById('word-emoji').style.display = 'none'; 
-            
-            const t = Math.floor(Math.random() * currentPool.length); 
-            currentWord = currentPool[t]; 
-            
-            currentPool.splice(t, 1); 
-            const pIndex = persistentPool.findIndex(w => w.en === currentWord.en);
-            if (pIndex > -1) persistentPool.splice(pIndex, 1);
+        function removeGlobalMistake(wordObj) {
+            const list = getGlobalMistakes().filter(w => w.en.toLowerCase() !== wordObj.en.toLowerCase());
+            saveGlobalMistakes(list);
+        }
 
-            if ('sentence' === currentDirection) return void showSentenceQuestion();
-            const e = 'en-he' === currentDirection ? currentWord.en : currentWord.he, o = 'en-he' === currentDirection ? 'he' : 'en'; 
-            document.getElementById('word').innerText = e, document.getElementById('feedback').innerText = ''; 
-            const n = 'all' === currentTopic ? allWords : wordBanks[currentTopic]; 
-            let r = [currentWord[o]]; 
-            for (; r.length < 4;) { let t = n[Math.floor(Math.random() * n.length)][o]; r.includes(t) || r.push(t) } 
-            r.sort((() => Math.random() - .5)); 
-            document.querySelectorAll('.opt-btn').forEach(((t, e) => { t.innerText = r[e], t.style.background = 'white', t.style.color = '#495057', t.style.borderColor = '#dee2e6', t.disabled = !1 })) 
-        } 
-
-        function checkAnswerCore(t) { const sentence = 'sentence' === currentDirection, e = document.querySelectorAll('.opt-btn'), o = e[t], n = sentence ? sentenceLabel(currentWord.en, currentWord.s) : ('en-he' === currentDirection ? currentWord.he : currentWord.en); if (o.innerText === n) { score += 5 * currentAttempts, playSoftSound('correct'), document.getElementById('score').innerText = 'ניקוד: ' + score, o.style.background = '#ebfbee', o.style.color = '#2b8a3e', o.style.borderColor = '#2b8a3e', e.forEach((t => t.disabled = !0)); const t = document.getElementById('word-emoji'); t.innerText = currentWord.emoji, t.style.display = 'block', document.getElementById('feedback').innerText = 'כל הכבוד! ✨', document.getElementById('feedback').style.color = '#2b8a3e', sentence || setTimeout(nextQuestion, 1500) } else { mistakes.find((t => t.en === currentWord.en)) || mistakes.push(currentWord), currentAttempts--, playSoftSound('wrong'), o.style.background = '#fff5f5', o.style.color = '#e03131', o.style.borderColor = '#e03131', o.disabled = !0, currentAttempts > 0 ? (document.getElementById('attempts').innerText = `ניסיונות נותרים: ${currentAttempts}`, document.getElementById('feedback').innerText = 'לא בדיוק, נסה שוב...', document.getElementById('feedback').style.color = '#f59f00') : (document.getElementById('word-emoji').innerText = currentWord.emoji, document.getElementById('word-emoji').style.display = 'block', document.getElementById('attempts').innerText = 'ניסיונות נותרים: 0', document.getElementById('feedback').innerText = `${sentence ? 'התשובה הנכונה' : 'הפירוש הנכון'}: ${n}`, document.getElementById('feedback').style.color = '#e03131', e.forEach((t => t.disabled = !0)), sentence || setTimeout(nextQuestion, 2500)) } } 
-
-        function showSummary() { 
-            document.getElementById('game-screen').style.display = 'none', document.getElementById('summary-screen').style.display = 'block', document.getElementById('final-score').innerText = `סיימת עם ${score} נקודות!`; 
-            
-            // עדכון המנייה של המאגר הכללי
-            const finishedCount = originalCategorySize - persistentPool.length;
-            document.getElementById('overall-progress').innerText = `סיימת ${finishedCount} מתוך ${originalCategorySize} המילים בקטגוריה!`;
-
-            const t = document.getElementById('mistakes-list'); 
-            if (mistakes.length > 0) {
-                t.innerHTML = "<h3 style='color:#fa5252'>מילים שצריך לחזק:</h3>";
-                mistakes.forEach((e => { t.innerHTML += `<div class='mistake-item'>${e.emoji} <b>${e.en}</b> = ${e.he}</div>` }));
-                document.getElementById('retry-mistakes-btn').style.display = 'block';
+        function refreshMistakesBanner() {
+            const bank = getGlobalMistakes();
+            const box = document.getElementById('mistakes-bank-home');
+            if (bank.length > 0) {
+                box.style.display = 'block';
+                document.getElementById('mistakes-bank-count').innerText = `יש לך ${bank.length} מילים בבנק הטעויות לחיזוק!`;
             } else {
-                t.innerHTML = "<h3 style='color:#37b24d'>מושלם! ענית נכון על הכל! 🏆</h3>";
-                document.getElementById('retry-mistakes-btn').style.display = 'none';
+                box.style.display = 'none';
             }
-        } 
+        }
 
-        function startRetrySession() { 
-            currentPool = [...mistakes];
-            maxQuestions = mistakes.length; // המקסימום החדש הוא בדיוק מספר הטעויות
-            mistakes = [], score = 0, questionsAnswered = 0;
-            
-            document.getElementById('summary-screen').style.display = 'none', document.getElementById('game-screen').style.display = 'block', nextQuestion() 
-        } 
+        // ===== שמע מותאם לאייפון (iOS Safari AudioContext + SpeechSynthesis) =====
+        let audioCtx = null;
+        let speechUnlocked = false;
+        let cachedVoices = [];
 
-        function resetGame() { 
-            if (persistentPool.length === 0) {
-                const source = 'all' === currentTopic ? allWords : wordBanks[currentTopic];
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function unlockAudioForIOS() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC && !audioCtx) {
+                    audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {}
+
+            try {
+                if (!speechUnlocked && 'speechSynthesis' in window) {
+                    speechUnlocked = true;
+                    const silent = new SpeechSynthesisUtterance('');
+                    silent.volume = 0;
+                    window.speechSynthesis.speak(silent);
+                }
+            } catch (e) {}
+        }
+
+        // פתיחה אוטומטית במגע/קליק ראשון של המשתמש
+        document.addEventListener('touchstart', unlockAudioForIOS, { once: true, passive: true });
+        document.addEventListener('click', unlockAudioForIOS, { once: true });
+
+        function playSoftSound(type) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                } else {
+                    osc.frequency.setValueAtTime(220, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                }
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } catch (e) {}
+        }
+
+        function pickVoice(langPrefix) {
+            if (!cachedVoices.length) loadVoices();
+            return cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix.toLowerCase())) || null;
+        }
+
+        let sentenceFlow = null;
+        let activeUtterance = null;
+
+        function speakText(text, lang, flow) {
+            if (!('speechSynthesis' in window)) {
+                if (flow) flow.advance();
+                return;
+            }
+            try {
+                unlockAudioForIOS();
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = lang;
+                u.rate = 0.85;
+                const voice = pickVoice(lang.slice(0, 2));
+                if (voice) u.voice = voice;
+                activeUtterance = u;
+                if (flow) {
+                    flow.arm();
+                    u.onend = u.onerror = () => {
+                        if (activeUtterance === u) flow.advance();
+                    };
+                }
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                if (flow) flow.advance();
+            }
+        }
+
+        function speakCurrent() {
+            unlockAudioForIOS();
+            if (currentDirection === 'sentence') {
+                const txt = document.getElementById('word').innerText.replace(/_{2,}/g, 'blank');
+                speakText(txt, 'en-US', null);
+                return;
+            }
+            const isEn = currentDirection === 'en-he';
+            speakText(isEn ? currentWord.en : currentWord.he, isEn ? 'en-US' : 'he-IL', null);
+        }
+
+        // ===== מצב המשחק =====
+        let currentTopic = null;
+        let currentDirection = 'en-he';
+        let currentPool = [];
+        let mistakes = [];
+        let currentWord = {};
+        let score = 0;
+        let questionsAnswered = 0;
+        let currentAttempts = 3;
+        let persistentPool = [];
+        let originalCategorySize = 0;
+        let maxQuestions = 10;
+        let sentenceRevealed = false;
+        let isGlobalMistakesMode = false;
+
+        function getSourceForTopic(t) {
+            if (t === 'all') return allWords;
+            if (t === 'global_mistakes') return getGlobalMistakes();
+            return wordBanks[t] || [];
+        }
+
+        function loadPersistentPool(t) {
+            const source = getSourceForTopic(t);
+            originalCategorySize = source.length;
+            if (t === 'global_mistakes') {
+                persistentPool = [...source];
+                return;
+            }
+            const done = getDoneSet(t);
+            persistentPool = source.filter(w => !done.has(w.en));
+            if (persistentPool.length === 0 && source.length > 0) {
                 persistentPool = [...source];
             }
-            startGame();
-        } 
+        }
 
+        function updateTopicInfoBox() {
+            const source = getSourceForTopic(currentTopic);
+            const doneCount = currentTopic === 'global_mistakes' ? 0 : getDoneSet(currentTopic).size;
+            const remaining = Math.max(0, source.length - doneCount);
+            document.getElementById('selected-topic-info').innerHTML =
+                `נושא נבחר: <strong>${topicNames[currentTopic]}</strong><br>` +
+                `הושלמו: ${doneCount} / ${source.length} (נותרו ${remaining})`;
+        }
 
-        // ===== מצב השלמת משפט =====
-        function sentenceLabel(w, sent) { return sent.trim().startsWith('_') ? w : w.toLowerCase(); }
+        function selectTopic(t) {
+            unlockAudioForIOS();
+            isGlobalMistakesMode = false;
+            currentTopic = t;
+            loadPersistentPool(t);
+
+            document.getElementById('topic-screen').style.display = 'none';
+            document.getElementById('direction-screen').style.display = 'block';
+
+            const hasSentences = getSourceForTopic(t).some(w => w.s);
+            document.getElementById('btn-sentence').style.display = hasSentences ? 'inline-block' : 'none';
+            if (!hasSentences && currentDirection === 'sentence') selectDirection('en-he');
+            updateTopicInfoBox();
+        }
+
+        function resetCurrentTopicProgress() {
+            if (!currentTopic || currentTopic === 'global_mistakes') return;
+            try {
+                localStorage.removeItem(STORAGE_DONE_PREFIX + currentTopic);
+            } catch (e) {}
+            loadPersistentPool(currentTopic);
+            updateTopicInfoBox();
+        }
+
+        function selectDirection(d) {
+            currentDirection = d;
+            document.getElementById('btn-en-he').classList.toggle('active', d === 'en-he');
+            document.getElementById('btn-he-en').classList.toggle('active', d === 'he-en');
+            document.getElementById('btn-sentence').classList.toggle('active', d === 'sentence');
+        }
+
+        function startGame() {
+            unlockAudioForIOS();
+            loadPersistentPool(currentTopic);
+
+            if (currentDirection === 'sentence') {
+                const withS = persistentPool.filter(w => w.s);
+                currentPool = withS.length > 0 ? [...withS] : getSourceForTopic(currentTopic).filter(w => w.s);
+            } else {
+                currentPool = [...persistentPool];
+            }
+
+            mistakes = [];
+            score = 0;
+            questionsAnswered = 0;
+            maxQuestions = Math.min(10, currentPool.length);
+            resetWordStyle();
+
+            document.getElementById('direction-screen').style.display = 'none';
+            document.getElementById('summary-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('speaker').style.display = 'inline-flex';
+            nextQuestion();
+        }
+
+        function startGlobalMistakesSession() {
+            unlockAudioForIOS();
+            const bank = getGlobalMistakes();
+            if (bank.length === 0) return;
+            isGlobalMistakesMode = true;
+            currentTopic = 'global_mistakes';
+            currentDirection = 'en-he';
+            currentPool = [...bank];
+            originalCategorySize = bank.length;
+            mistakes = [];
+            score = 0;
+            questionsAnswered = 0;
+            maxQuestions = Math.min(15, currentPool.length);
+            resetWordStyle();
+
+            document.getElementById('topic-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('speaker').style.display = 'inline-flex';
+            nextQuestion();
+        }
+
+        function toggleHint() {
+            const el = document.getElementById('hint-text');
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                el.innerText = `הגייה: ${currentWord.pr || currentWord.en}`;
+                el.style.display = 'block';
+            }
+        }
+
+        function nextQuestion() {
+            if (questionsAnswered >= maxQuestions || currentPool.length === 0) {
+                showSummary();
+                return;
+            }
+            questionsAnswered++;
+            currentAttempts = 3;
+            sentenceRevealed = false;
+            document.getElementById('question-count').innerText = `שאלה: ${questionsAnswered}/${maxQuestions}`;
+            document.getElementById('attempts').innerText = 'ניסיונות נותרים: 3';
+            document.getElementById('score').innerText = `ניקוד: ${score}`;
+            document.getElementById('word-emoji').style.display = 'none';
+            document.getElementById('hint-text').style.display = 'none';
+            document.getElementById('speaker').style.display = 'inline-flex';
+
+            const idx = Math.floor(Math.random() * currentPool.length);
+            currentWord = currentPool[idx];
+            currentPool.splice(idx, 1);
+
+            if (currentDirection === 'sentence') {
+                showSentenceQuestion();
+                return;
+            }
+
+            resetWordStyle();
+            const promptText = currentDirection === 'en-he' ? currentWord.en : currentWord.he;
+            const answerKey = currentDirection === 'en-he' ? 'he' : 'en';
+            document.getElementById('word').innerText = promptText;
+            document.getElementById('feedback').innerText = '';
+
+            const source = isGlobalMistakesMode ? allWords : getSourceForTopic(currentTopic);
+            const poolForDistractors = source.length >= 4 ? source : allWords;
+            const choices = [currentWord[answerKey]];
+            let safety = 0;
+            while (choices.length < 4 && safety < 200) {
+                safety++;
+                const candidate = poolForDistractors[Math.floor(Math.random() * poolForDistractors.length)][answerKey];
+                if (!choices.includes(candidate)) choices.push(candidate);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            document.querySelectorAll('.opt-btn').forEach((btn, i) => {
+                btn.innerText = choices[i] || '-';
+                btn.style.background = 'white';
+                btn.style.color = '#495057';
+                btn.style.borderColor = '#dee2e6';
+                btn.disabled = false;
+            });
+        }
+
+        function sentenceLabel(w, sent) {
+            return sent.trim().startsWith('_') ? w.charAt(0).toUpperCase() + w.slice(1) : w.toLowerCase();
+        }
 
         function resetWordStyle() {
             const w = document.getElementById('word');
-            w.style.fontSize = '', w.style.lineHeight = '', w.dir = '', w.style.direction = '';
+            w.style.fontSize = '';
+            w.style.lineHeight = '';
+            w.dir = '';
         }
 
         function showSentenceQuestion() {
-            window.speechSynthesis.cancel();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             const w = document.getElementById('word');
-            w.dir = 'ltr', w.style.fontSize = '26px', w.style.lineHeight = '1.5';
+            w.dir = 'ltr';
+            w.style.fontSize = '24px';
+            w.style.lineHeight = '1.5';
             w.innerText = currentWord.s;
-            document.getElementById('speaker').style.display = 'none';
             document.getElementById('feedback').innerText = '';
+
             const labels = [currentWord.en, ...currentWord.d].map(x => sentenceLabel(x, currentWord.s));
-            labels.sort(() => Math.random() - .5);
-            document.querySelectorAll('.opt-btn').forEach((b, i) => { b.innerText = labels[i], b.style.background = 'white', b.style.color = '#495057', b.style.borderColor = '#dee2e6', b.disabled = false });
+            labels.sort(() => Math.random() - 0.5);
+            document.querySelectorAll('.opt-btn').forEach((b, i) => {
+                b.innerText = labels[i];
+                b.style.background = 'white';
+                b.style.color = '#495057';
+                b.style.borderColor = '#dee2e6';
+                b.disabled = false;
+            });
         }
 
-        // מעבר לשאלה הבאה רק אחרי שההקראה הסתיימה (עם טיימר גיבוי למקרה ש-onend לא נורה, למשל באייפון)
-        let sentenceFlow = null, activeUtterance = null;
-
-        function revealSentence() {
+        function revealSentenceAndAdvance() {
+            if (sentenceRevealed) return;
+            sentenceRevealed = true;
             const full = currentWord.s.replace(/_{3,}/, sentenceLabel(currentWord.en, currentWord.s));
             document.getElementById('word').innerText = full;
-            document.getElementById('speaker').style.display = 'inline-block';
+            document.getElementById('speaker').style.display = 'inline-flex';
 
             const q = questionsAnswered;
-            let done = false, fallback;
+            let done = false;
+            let fallback;
             const flow = {
-                est: Math.max(4000, full.split(/\s+/).length * 600 + 2000),
-                advance() { if (done || q !== questionsAnswered) return; done = true, clearTimeout(fallback), setTimeout(nextQuestion, 900) },
-                arm() { clearTimeout(fallback), fallback = setTimeout(flow.advance, flow.est) }
+                est: Math.max(3800, full.split(/\s+/).length * 550 + 1800),
+                advance() {
+                    if (done || q !== questionsAnswered) return;
+                    done = true;
+                    clearTimeout(fallback);
+                    setTimeout(nextQuestion, 900);
+                },
+                arm() {
+                    clearTimeout(fallback);
+                    fallback = setTimeout(flow.advance, flow.est);
+                }
             };
             sentenceFlow = flow;
-            speakSentence(full, flow);
+            speakText(full, 'en-US', flow);
         }
 
-        function speakSentence(text, flow) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.lang = 'en-US', u.rate = .8;
-            activeUtterance = u;
-            if (flow) {
-                flow.arm();
-                u.onend = u.onerror = () => { if (activeUtterance === u) flow.advance() };
+        function markWordCompleted(wordObj) {
+            if (!currentTopic || currentTopic === 'global_mistakes') {
+                removeGlobalMistake(wordObj);
+                return;
             }
-            window.speechSynthesis.speak(u);
+            const done = getDoneSet(currentTopic);
+            done.add(wordObj.en);
+            saveDoneSet(currentTopic, done);
+            removeGlobalMistake(wordObj);
         }
 
-        function checkAnswer(t) {
-            const sentence = 'sentence' === currentDirection;
-            const btn = document.querySelectorAll('.opt-btn')[t];
-            const correct = sentence && btn.innerText === sentenceLabel(currentWord.en, currentWord.s);
-            checkAnswerCore(t);
-            if (sentence && (correct || currentAttempts === 0)) revealSentence();
+        function checkAnswer(idx) {
+            unlockAudioForIOS();
+            const isSentence = currentDirection === 'sentence';
+            const btns = document.querySelectorAll('.opt-btn');
+            const chosenBtn = btns[idx];
+            const correctText = isSentence
+                ? sentenceLabel(currentWord.en, currentWord.s)
+                : (currentDirection === 'en-he' ? currentWord.he : currentWord.en);
+
+            if (chosenBtn.innerText === correctText) {
+                score += 5 * currentAttempts;
+                playSoftSound('correct');
+                document.getElementById('score').innerText = 'ניקוד: ' + score;
+                chosenBtn.style.background = '#ebfbee';
+                chosenBtn.style.color = '#2b8a3e';
+                chosenBtn.style.borderColor = '#2b8a3e';
+                btns.forEach(b => b.disabled = true);
+
+                const em = document.getElementById('word-emoji');
+                em.innerText = currentWord.emoji || '✨';
+                em.style.display = 'block';
+                document.getElementById('feedback').innerText = 'כל הכבוד! ✨';
+                document.getElementById('feedback').style.color = '#2b8a3e';
+
+                if (currentAttempts === 3) {
+                    markWordCompleted(currentWord);
+                }
+
+                if (isSentence) {
+                    revealSentenceAndAdvance();
+                } else {
+                    setTimeout(nextQuestion, 1400);
+                }
+            } else {
+                if (!mistakes.find(m => m.en === currentWord.en)) {
+                    mistakes.push(currentWord);
+                }
+                addGlobalMistake(currentWord);
+                currentAttempts--;
+                playSoftSound('wrong');
+                chosenBtn.style.background = '#fff5f5';
+                chosenBtn.style.color = '#e03131';
+                chosenBtn.style.borderColor = '#e03131';
+                chosenBtn.disabled = true;
+
+                if (currentAttempts > 0) {
+                    document.getElementById('attempts').innerText = `ניסיונות נותרים: ${currentAttempts}`;
+                    document.getElementById('feedback').innerText = 'לא בדיוק, נסה שוב...';
+                    document.getElementById('feedback').style.color = '#f59f00';
+                } else {
+                    const em = document.getElementById('word-emoji');
+                    em.innerText = currentWord.emoji || '💡';
+                    em.style.display = 'block';
+                    document.getElementById('attempts').innerText = 'ניסיונות נותרים: 0';
+                    document.getElementById('feedback').innerText = `${isSentence ? 'התשובה הנכונה' : 'הפירוש הנכון'}: ${correctText}`;
+                    document.getElementById('feedback').style.color = '#e03131';
+                    btns.forEach(b => b.disabled = true);
+
+                    if (isSentence) {
+                        revealSentenceAndAdvance();
+                    } else {
+                        setTimeout(nextQuestion, 2400);
+                    }
+                }
+            }
         }
 
-        function backToTopics() { document.getElementById('direction-screen').style.display = 'none', document.getElementById('game-screen').style.display = 'none', document.getElementById('summary-screen').style.display = 'none', document.getElementById('topic-screen').style.display = 'block' } 
-        
-        function backToDirection() { document.getElementById('game-screen').style.display = 'none', document.getElementById('direction-screen').style.display = 'block' }
+        function showSummary() {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('summary-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = `סיימת עם ${score} נקודות!`;
+
+            if (currentTopic === 'global_mistakes') {
+                document.getElementById('overall-progress').innerText =
+                    `נותרו ${getGlobalMistakes().length} מילים בבנק הטעויות`;
+            } else {
+                const total = getSourceForTopic(currentTopic).length;
+                const done = getDoneSet(currentTopic).size;
+                document.getElementById('overall-progress').innerText =
+                    `סיימת ${done} מתוך ${total} המילים בקטגוריה! (נשמר אוטומטית)`;
+            }
+
+            const listEl = document.getElementById('mistakes-list');
+            if (mistakes.length > 0) {
+                listEl.innerHTML = "<h3 style='color:#fa5252;margin:6px 0'>מילים שצריך לחזק:</h3>";
+                mistakes.forEach(e => {
+                    listEl.innerHTML += `<div class='mistake-item'>${e.emoji} <b>${e.en}</b> (${e.pr}) = ${e.he}</div>`;
+                });
+                document.getElementById('retry-mistakes-btn').style.display = 'block';
+            } else {
+                listEl.innerHTML = "<h3 style='color:#37b24d'>מושלם! ענית נכון על הכל! 🏆</h3>";
+                document.getElementById('retry-mistakes-btn').style.display = 'none';
+            }
+        }
+
+        function startRetrySession() {
+            currentPool = [...mistakes];
+            maxQuestions = mistakes.length;
+            mistakes = [];
+            score = 0;
+            questionsAnswered = 0;
+            document.getElementById('summary-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            nextQuestion();
+        }
+
+        function resetGame() {
+            if (currentTopic === 'global_mistakes') {
+                startGlobalMistakesSession();
+                return;
+            }
+            startGame();
+        }
+
+        function backToTopics() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('direction-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('summary-screen').style.display = 'none';
+            document.getElementById('topic-screen').style.display = 'block';
+            refreshMistakesBanner();
+        }
+
+        function backToDirection() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (currentTopic === 'global_mistakes') {
+                backToTopics();
+                return;
+            }
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('direction-screen').style.display = 'block';
+            updateTopicInfoBox();
+        }
+
+        // אתחול ראשוני
+        refreshMistakesBanner();
     </script>
 </body>
 
